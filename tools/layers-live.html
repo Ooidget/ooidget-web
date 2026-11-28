@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>Layers: live shadows</title><canvas id="c" width="64" height="64"></canvas><pre id="out">running</pre>
+<script type="module">
+// layers.js's live shadows on the GPU against the baker's C++ (the same WebAssembly, sw_evaluate) - a set baked with --live (?dir=)
+import { createLayers, loadComposite } from '../src/layers.js'
+import { decodeQoi } from '../src/qoi.js'
+window.liveResult = null
+try {
+  const dir = new URLSearchParams(location.search).get('dir'), get = async (f) => new Uint8Array(await (await fetch(dir + '/' + f)).arrayBuffer())
+  const S = JSON.parse(new TextDecoder().decode(await get('layers.json')))
+  const [board, colour, cover, reflect] = await Promise.all(['board', 'colour', 'cover', 'reflect'].map(async (n) => decodeQoi((await get(n + '.qoi')).buffer)))
+  const meshes = {}; for (const [k, f] of Object.entries(S.live.meshes)) meshes[k] = await get(f)
+  const live = { archive: await get(S.live.receivers), scale: S.live.scale, x0: S.live.x0, y0: S.live.y0, meshes }
+  const camera = { yaw: S.view.yaw, tilt: S.view.tilt, target: S.target, upp: S.upp }
+  const L = await createLayers(document.getElementById('c'), {
+    set: { rgbe: board.data, width: board.width, height: board.height },
+    atlas: { colour: colour.data, cover: cover.data, reflect: reflect.data, width: colour.width, height: colour.height, tile: S.tiles.size },
+    camera, exposure: S.exposure, live
+  })
+  if (!L) throw Error('no WebGPU')
+  // (the baker's C++ on the same inputs: its own context, each mesh appended in the same order)
+  const ref = await loadComposite(), x = ref.exports
+  const put = (bytes) => { const p = x.cw_alloc(bytes.length); new Uint8Array(x.memory.buffer).set(bytes, p); return p }
+  const ctx = x.sw_create(put(live.archive), live.archive.length), roots = {}
+  for (const [k, m] of Object.entries(meshes)) roots[k] = x.sw_mesh(ctx, put(m), m.length / 48)
+  const head = new Uint32Array(live.archive.buffer, live.archive.byteOffset, 8)   // (OOSH: magic, version, width, height, ...)
+  const count = head[2] * head[3], all = x.cw_alloc(count * 4); new Uint32Array(x.memory.buffer, all, count).set(Array.from({ length: count }, (_, i) => i))
+  const side = (s) => S.live.sides[s]
+  const body = (kind, s, turn = 0) => ({ mesh: kind, turn, ...side(s) })
+  const reference = (list) => {
+    const inst = x.cw_alloc(Math.max(1, list.length) * 64)
+    list.forEach((p, k) => { const b = p.body, a = b.absorption; x.sw_instance(roots[b.mesh], p.foot[0], p.foot[1], p.foot[2] + (p.lift || 0), b.turn, b.transmission, b.ior, a[0], a[1], a[2], inst + k * 64) })
+    if (x.sw_evaluate(ctx, inst, list.length, all, count) !== 0) throw Error('sw_evaluate')
+    return new Float32Array(x.memory.buffer, x.sw_output(ctx), count * 4).slice()
+  }
+  const sq = (f, r) => [(f - 3.5) * 57, (3.5 - r) * 57, S.top]
+  const steps = [
+    [{ id: 1, key: 'pawn_b_dark', foot: sq(3, 3), body: body('pawn', 'b') }],
+    [{ id: 1, key: 'pawn_b_dark', foot: sq(4, 4), body: body('pawn', 'b') }, { id: 2, key: 'knight_w_light', foot: sq(1, 0), body: body('knight', 'w', -Math.PI / 2) }],
+    [{ id: 2, key: 'knight_w_light', foot: sq(1, 0), lift: 18, body: body('knight', 'w', -Math.PI / 2) }]
+  ]
+  const report = []
+  for (const list of steps) {
+    L.setSprites(list.map((s) => ({ ...s, tile: S.tiles.at[s.key] })))
+    const got = await L.readKept(), want = reference(list)
+    let worst = 0, shaded = 0
+    for (let k = 0; k < want.length; ++k) { const e = Math.abs(got[k] - want[k]) / (1e-4 + Math.abs(want[k])); worst = Math.max(worst, e) }
+    const free = reference([]); for (let k = 0; k < want.length; k += 4) if (want[k + 1] < free[k + 1] * 0.97) shaded++
+    report.push({ worst, shaded })
+  }
+  window.liveResult = { passed: report.every((r) => r.worst < 1e-3) && report.every((r) => r.shaded > 20), report }
+} catch (err) { window.liveResult = { passed: false, error: String(err && err.stack || err) } }
+document.getElementById('out').textContent = JSON.stringify(window.liveResult)
+</script>

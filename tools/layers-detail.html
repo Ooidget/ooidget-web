@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Layers: detail</title>
+<style>html, body { margin: 0; height: 100% } canvas { position: fixed; inset: 0; width: 100%; height: 100% }</style>
+<canvas id="c"></canvas><canvas id="t"></canvas>
+<script type="module">
+// layers.js's detail level as a drag leaves it: zoomed in on e2, a pawn dragged over its tiles (each put together again
+// only where it changed), then every tile put together whole - the two must agree. ?dir= the set, ?detail= a finer bake
+import { createLayers } from '../src/layers.js'
+import { decodeQoi } from '../src/qoi.js'
+window.detailResult = null
+try {
+  const q = new URLSearchParams(location.search), load = async (d, f) => (await fetch(d + '/' + f)).arrayBuffer()
+  const S = JSON.parse(new TextDecoder().decode(await load(q.get('dir'), 'layers.json')))
+  const F = JSON.parse(new TextDecoder().decode(await load(q.get('detail'), 'layers.json')))
+  const qoi = async (d, n) => decodeQoi(await load(d, n + '.qoi'))
+  const [board, colour, cover, reflect] = await Promise.all(['board', 'colour', 'cover', 'reflect'].map((n) => qoi(q.get('dir'), n)))
+  const [dc, dv, dr] = await Promise.all(['colour', 'cover', 'reflect'].map((n) => qoi(q.get('detail'), n)))
+  const grey = new Uint8Array(256 * 256 * 4); for (let i = 0; i < grey.length; i += 4) grey.set([128, 120, 110, 128], i)   // (a tile's set: one light everywhere - what is put over it is what is compared)
+  const L = await createLayers(document.getElementById('c'), {
+    top: document.getElementById('t'),
+    set: { rgbe: board.data, width: board.width, height: board.height },
+    atlas: { colour: colour.data, cover: cover.data, reflect: reflect.data, width: colour.width, height: colour.height, tile: S.tiles.size },
+    camera: { yaw: S.view.yaw, tilt: S.view.tilt, target: S.target, upp: S.upp }, exposure: S.exposure,
+    detail: async () => ({ factor: F.size / S.size, set: { width: F.size, height: F.size }, tileSize: 256, at: F.tiles.at,
+      atlas: { colour: dc.data, cover: dv.data, reflect: dr.data, width: dc.width, height: dc.height, tile: F.tiles.size }, tile: async () => grey })
+  })
+  if (!L) throw Error('no WebGPU')
+  const piece = (id, kind, side, sq) => { const f = sq.charCodeAt(0) - 97, r = +sq[1] - 1, par = (f + r) % 2 ? 'light' : 'dark', key = `${kind}_${side}_${par}`
+    return { id, key, tile: S.tiles.at[key], foot: S.squares[sq], lift: 0 } }
+  const all = [piece(0, 'pawn', 'w', 'e2'), piece(1, 'knight', 'w', 'g1'), piece(2, 'pawn', 'w', 'd2')]
+  L.setSprites(all)
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], d = sub(S.squares.e2, S.target)
+  L.setView({ cx: S.size / 2 + dot(d, S.right) / S.upp, cy: S.size / 2 - dot(d, S.up) / S.upp, scale: 0.3 })
+  const frames = (n, step) => new Promise((res) => { let k = 0; const f = () => { if (step) step(k / n); if (++k < n) requestAnimationFrame(f); else res() }; requestAnimationFrame(f) })
+  const settle = async () => { for (let i = 0; i < 40; i++) { L.setView(L.view); await frames(2) } }   // (frames enough for every stale tile, a few a frame)
+  const both = async () => { const m = new Map(); for (const p of [0, 1]) for (const [k, b] of await L.detailTiles(p)) m.set(p + ':' + k, b); return m }   // (the set and the pictures over it)
+  let t0 = new Map(); for (let i = 0; i < 100 && t0.size < 8; i++) { await settle(); t0 = await both() }
+  if (t0.size < 8) throw Error('detail tiles not shown: ' + t0.size)
+  let fewest = Infinity   // (while it moves: the tiles it touches hidden, the base level shown there)
+  await frames(60, (u) => { fewest = Math.min(fewest, L.detail.shown); const a = u * Math.PI * 2, e2 = S.squares.e2   // (held up and dragged round e2, over the tiles shown)
+    L.setSprites(all.map((p) => p.id === 0 ? { ...p, foot: [e2[0] + 30 * Math.sin(a), e2[1] + 40 * u, e2[2]], lift: 18 } : p)) })
+  if (!(fewest < t0.size / 2)) throw Error('no tile hidden while it moved: ' + fewest)
+  await settle(); const after = await both()
+  L.setMirror(null); await settle(); const whole = await both()   // (every tile put together whole, from the same sprites)
+  let worst = 0, moved = 0, compared = 0
+  for (const [k, w] of whole) {
+    const a = after.get(k), b = t0.get(k); if (!a) continue; compared++
+    for (let i = 0; i < w.length; i++) { worst = Math.max(worst, Math.abs(w[i] - a[i])); if (b && b[i] !== a[i]) moved++ }
+  }
+  const varied = [...whole].filter(([k, w]) => w.some((v, i) => v !== w[i % 4])).map(([k]) => k)
+  L.setView({ ...L.view, scale: 1.1 }); await settle(); await settle(); const held = L.detail   // (at the window's whole width, under a set pixel a canvas pixel: every tile it wants held and shown)
+  if (!(held.wanted > 40 && held.shown === held.wanted && held.slots >= held.wanted)) throw Error("not every tile shown: " + JSON.stringify(held))
+  window.detailResult = { passed: compared >= 8 && varied.length > 0 && moved > 0 && worst <= 1, compared, moved, worst, varied: varied.length, held }
+} catch (err) { window.detailResult = { passed: false, error: String(err && err.stack || err) } }
+</script>

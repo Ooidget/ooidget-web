@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Pieces traced live</title>
+<style>html, body { margin: 0; height: 100%; background: #000 } canvas { position: fixed; inset: 0; width: 100%; height: 100% }</style>
+<canvas id="c"></canvas>
+<script type="module">
+// A test: pieces path traced live on the GPU over the baked room (trace.js): the room's picture as its backdrop, a pawn in
+// glass and one in onyx dragged over the board; each frame's interval while moving, and the picture after it, and settled
+//   ?rt=<folder: scene.bin, meshes, from tools> &dir=<the bake> &samples=&bounces=
+import { createTracer } from '../src/trace.js'
+import { decodeQoi } from '../src/qoi.js'
+window.rtResult = null
+try {
+  const q = new URLSearchParams(location.search), rt = q.get('rt'), dir = q.get('dir'), get = async (f) => (await (await fetch(f)).arrayBuffer())
+  const S = JSON.parse(new TextDecoder().decode(await get(dir + '/layers.json')))
+  const dump = await get(rt + '/scene.bin'), head = new Uint32Array(dump, 8, 7); let at = 8 + 28
+  const part = () => [0, 1, 2, 3, 4, 5].map((k) => { const n = head[k] * 4, b = dump.slice(at, at + n); at += n; return b })
+  const [params, lights, tris, nodes, mats, tex] = part()
+  const mesh = async (n) => ({ positions: new Float32Array(await get(`${rt}/${n}.pos`)), normals: new Float32Array(await get(`${rt}/${n}.nrm`)), indices: new Uint32Array(await get(`${rt}/${n}.idx`)) })
+  const meshes = { body: await mesh('body'), felt: await mesh('felt') }
+  // (the room's picture: RGBE, linear - and the camera it was traced from, far enough to be as good as orthographic)
+  const board = decodeQoi(await get(dir + '/board.qoi')), N = board.width, rgb = new Float32Array(N * N * 3)
+  for (let i = 0; i < N * N; i++) { const e = board.data[i * 4 + 3]; if (!e) continue; const k = 2 ** (e - 136); for (let c = 0; c < 3; c++) rgb[i * 3 + c] = board.data[i * 4 + c] * k }
+  const distance = 30000, tanHalf = (S.upp * N / 2) / distance
+  const camera = { target: S.target, tilt: S.view.tilt, yaw: S.view.yaw, distance, tanHalf }
+  const G = +(q.get('glass') ?? 4), O = +(q.get('onyx') ?? 6), F = +(q.get('felt') ?? 8)
+  const info = await (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })).info
+  const t = await createTracer(document.getElementById('c'), { scene: { params, lights, tris, nodes, mats, tex }, meshes, camera, film: { width: N, height: N },
+    backdrop: { rgb, size: N, camera, instances: [] }, samples: +(q.get('samples') ?? 256), bounces: +(q.get('bounces') ?? 8) })
+  if (!t) throw Error('no WebGPU')
+  const e2 = S.squares.e2, d4 = S.squares.d4, foot = (p) => [p[0], p[1], p[2] + 1.15]
+  const pieces = (a, b) => [{ id: 'g', mesh: 'body', material: G, position: foot(a) }, { id: 'gf', mesh: 'felt', material: F, position: foot(a) }, { id: 'o', mesh: 'body', material: O, position: foot(b) }, { id: 'of', mesh: 'felt', material: F, position: foot(b) }]
+  t.setView({ cx: N / 2, cy: N / 2, scale: 0.9 })
+  t.setInstances(pieces(e2, d4))
+  const frames = (ms, step) => new Promise((res) => { const d = []; let last = performance.now(); const t0 = last; const f = (now) => { d.push(now - last); last = now; if (step) step((now - t0) / ms); if (now - t0 < ms) requestAnimationFrame(f); else res(d.slice(1)) }; requestAnimationFrame(f) })
+  const stats = (d) => { d = d.slice().sort((a, b) => a - b); return { frames: d.length, p50: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * .95)].toFixed(1), worst: +d[d.length - 1].toFixed(1) } }
+  const png = async () => { const b = await t.capture(); const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }
+  await frames(1500)
+  const drag = stats(await frames(3000, (u) => { const a = u * 6.283; t.setInstances(pieces([e2[0] + 90 * Math.sin(a), e2[1] - 60 * Math.sin(a * .5), e2[2]], [d4[0] - 70 * Math.sin(a), d4[1] + 50 * Math.sin(a * .5), d4[2]])) }))
+  const moving = await png()
+  const t0 = performance.now(); let settle = 0
+  t.onConverged = () => { settle = performance.now() - t0 }
+  t.setInstances(pieces(e2, d4))
+  const after = {}; for (const ms of [250, 1000]) { await frames(ms === 250 ? 250 : 750); after[ms] = await png() }
+  for (let i = 0; i < 40 && !settle; i++) await frames(250)
+  const settled = await png()
+  window.rtResult = { passed: true, adapter: [info.vendor, info.architecture, info.description], size: [innerWidth, innerHeight, devicePixelRatio], tris: meshes.body.indices.length / 3, drag, settleMs: Math.round(settle), samples: t.samples, moving, at250: after[250], at1000: after[1000], settled }
+} catch (err) { window.rtResult = { passed: false, error: String(err && err.stack || err) } }
+</script>

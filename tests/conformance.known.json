@@ -1,0 +1,9 @@
+{
+  "web": {
+    "^acid #\\d+ .* pixels$": "the spec decides (expressions.md, Globals: no Function, nor through a function's constructor): Acid's check 22 is green on the core and red on the JS runtime, which could not close (() => {}).constructor",
+    "^knob #\\d+ .* pixels$": "open, not yet in the core: the pointer dot's sheen (innerShadow, distance -0.45, blur 0.1, under opacityExpr pointerShine) is drawn flat - 20 px of the dot",
+    "^transport #\\d+ .* pixels$": "open, not yet in the core: the tempo's runs with kern 'optical' are spaced by the core's glyph advances (HarfBuzz outlines of Roboto Flex LCD), the JS runtime spaced them by the browser's ink bounds - 130.000 about 0.8 px a glyph wider",
+    "^themes-[a-z-]+ #\\d+ .* pixels$": "open, not yet in the core: a multiline input (the text area) - wrapping, scroll, contentHeight - the core draws its value on one line; the rest of the dialog alike"
+  },
+  "wasm": {}
+}

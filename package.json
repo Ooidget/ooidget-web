@@ -1,0 +1,29 @@
+{
+  "name": "@ooidget/web",
+  "version": "0.1.0",
+  "description": "The Ooidget web runtime: Ooidget components drawn as SVG in the browser, run by the Ooidget core compiled to WebAssembly - no eval.",
+  "type": "module",
+  "main": "src/ooidget.js",
+  "exports": {
+    ".": "./src/ooidget.js",
+    "./trace": "./src/trace.js",
+    "./element": {
+      "types": "./src/element.d.ts",
+      "default": "./src/element.js"
+    },
+    "./raster": "./src/raster.js"
+  },
+  "files": [
+    "src",
+    "LICENSE.md",
+    "LICENSE-AGPL",
+    "COMMERCIAL-LICENSE.md",
+    "examples"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ooidget/ooidget-web.git"
+  },
+  "homepage": "https://ooidget.org"
+}
