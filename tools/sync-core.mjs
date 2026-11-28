@@ -14,6 +14,7 @@ export const coreFiles = {
   'render-svg.mjs': path.join(CORE, 'wasm', 'render-svg.mjs'),
   'interface.mjs': path.join(CORE, 'wasm', 'interface.mjs'),
   'plugins.mjs': path.join(CORE, 'wasm', 'plugins.mjs'),
+  'safe-markup.mjs': path.join(CORE, 'wasm', 'safe-markup.mjs'),
   'ooidget-core.js': path.join(BUILD, 'os-lto', 'ooidget-core.js'),
   'ooidget-core.wasm': path.join(BUILD, 'os-lto', 'ooidget-core.wasm')
 }
