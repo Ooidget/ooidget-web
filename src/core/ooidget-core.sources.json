@@ -1,5 +1,5 @@
 {
- "commit": "b5b64e8e89c3fc9a9eb5cf8ab1068e923dc3776e",
+ "commit": "d6251c351e19360648cfa22f6094297ac46afe2e",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -8,6 +8,7 @@
   "BlackMultiply.h": "212913efdc6281b4041d13a056df1ae20e794b57ee139a06abb8af6f5fc48a0b",
   "Blend.h": "055f2f0cbaee228b1c79e96be3db2470b4f4c62911b3bfca3adb2519f8d58ec9",
   "Bundle.h": "e6bad28ceeb628175f956ede512e707bb5fc74f104f7c0973254f19b0f66af0f",
+  "CMakeLists.txt": "630d4fb0056e790bace95a48bb90f10912f1972bc1abb64774e25279ef3b0424",
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
@@ -67,7 +68,7 @@
   "plugin/ooidget_plugin.h": "67906f4464d1c0b7ff284b4ee0f01815110fc7722007ab74369ef9c038b8fa49",
   "quickjs-atom-patch.json": "1c6a46c1768a4ad6f3e2cd55c6777b5ffa24e8b7ed16024a9e36cc474def1e33",
   "wasm/Wasm.cpp": "9934f75aaa3496f609ed5601e5a479ba9e0c4ed819354aa36d0d2e2764098ff0",
-  "wasm/build.mjs": "4497c1617dd913ea284a5978d8bce9e86f9c9551d21f58b4125486529ef2b088",
+  "wasm/build.mjs": "380cff9f6aae57dab1128c455e2165147ca5194fc51eaf4dea9e139aa67f63a9",
   "wasm/quickjs-atom-patch.mjs": "5930f9f88a86ba67dd43630cd76d278ebbc2d07620d6517cdd37f3391ce8f650"
  },
  "outputs": {
