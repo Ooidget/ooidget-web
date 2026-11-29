@@ -23,13 +23,16 @@ A component's code module travels in its bundle: its `module` (the source of its
 ## One runtime
 
 Documents, state, expressions, layout, input, interactions and motion are the Ooidget core's - the same C++ as the
-native runtimes, compiled to WebAssembly (`src/core/`, copied from it by `node tools/sync-core.mjs`). The page draws
-what it says with the browser's own SVG and text, and procedural fields with WebGPU. Nothing is evaluated by the page:
-a strict Content-Security-Policy needs only `script-src 'self' 'wasm-unsafe-eval'`.
+native runtimes, compiled to WebAssembly (`src/core/`, copied from its checkout and wasm build by `node
+tools/sync-core.mjs`; `--check` says whether the copy is still in step with the checkout, from the record of what was
+built, with no build needed). The page draws what it says with the browser's own SVG and text, and procedural fields
+with WebGPU. Nothing is evaluated by the page: a strict Content-Security-Policy needs only `script-src 'self'
+'wasm-unsafe-eval'`.
 
 ## Tests
 
-- `node tests/conformance.test.mjs`: the examples, the documentation's live examples, the site's demos and the
-  specification's layout cases, each drawn by this runtime and by the JavaScript runtime it replaced (read from git),
-  compared by state, slot boxes and pixels; `tests/conformance.known.json` lists what differs and why.
+- `node --test tests/conformance.test.mjs`: the specification's conformance suite (`../ooidget-spec/conformance`,
+  `OOIDGET_SPEC`) on `src/core/`, run by the core's runner (`wasm/tests/scenes.mjs` in `../ooidget-core`,
+  `OOIDGET_CORE`): the cases the page's API can ask and answer (scenes, draw lists, tokens, flex layouts); the rest
+  are the core's own, run natively and as WebAssembly. It also fails when `src/core/` is out of step with the core.
 - `node --test tests/interface.test.mjs`: a component's interface - props, methods, its own tests.
