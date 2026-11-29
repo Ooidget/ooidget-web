@@ -48,10 +48,14 @@ const frameCuts = new Map()
 function cutFrames (root) {
   for (const im of root.querySelectorAll('image[data-frames]')) {
     const src = im.getAttribute('data-src'), n = +im.getAttribute('data-frames'), at = +im.getAttribute('data-frame'), key = `${src}|${at}|${n}`, cut = frameCuts.get(key)
-    if (typeof cut === 'string') { if (im.getAttribute('href') !== cut) { im.setAttribute('href', cut); im.setAttribute('height', '1') } if (im.parentNode.getAttribute('viewBox') !== '0 0 1 1') im.parentNode.setAttribute('viewBox', '0 0 1 1'); continue }
+    if (typeof cut === 'object') {   // (the frame cut out, in its own pixels: the strip's preserveAspectRatio - its fit - keeps its proportions)
+      if (im.getAttribute('href') !== cut.url) { im.setAttribute('href', cut.url); im.setAttribute('width', cut.w); im.setAttribute('height', cut.h) }
+      if (im.parentNode.getAttribute('viewBox') !== cut.view) im.parentNode.setAttribute('viewBox', cut.view)
+      continue
+    }
     if (cut) continue
     frameCuts.set(key, true); const pic = new Image(); pic.crossOrigin = 'anonymous'
-    pic.onload = () => { const h = pic.naturalHeight / n, c = document.createElement('canvas'); c.width = pic.naturalWidth; c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(pic, 0, at * h, pic.naturalWidth, h, 0, 0, c.width, c.height); frameCuts.set(key, c.toDataURL()); cutFrames(document) }   // (every image of it shown now - the elements may have been written again while it loaded)
+    pic.onload = () => { const h = pic.naturalHeight / n, c = document.createElement('canvas'); c.width = pic.naturalWidth; c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(pic, 0, at * h, pic.naturalWidth, h, 0, 0, c.width, c.height); frameCuts.set(key, { url: c.toDataURL(), w: c.width, h: c.height, view: `0 0 ${c.width} ${c.height}` }); cutFrames(document) }   // (every image of it shown now - the elements may have been written again while it loaded)
     pic.onerror = () => frameCuts.delete(key); pic.src = src
   }
 }
@@ -84,11 +88,14 @@ function ariaLayer (element, svg, w, openMenu) {
   const holder = document.createElement('div'), id = `oo-aria-${++nextAria}`, els = new Map(); holder.id = id
   Object.assign(holder.style, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', overflow: 'visible', pointerEvents: 'none', opacity: '0' })
   const set = (e, name, v) => { const off = v == null || (v === false && !/-(selected|checked|pressed|expanded)$/.test(name)); if (off) e.removeAttribute(name); else if (e.getAttribute(name) !== String(v)) e.setAttribute(name, String(v)) }
+  const ariaKeys = new WeakMap()
   const attrs = (e, part) => {
     set(e, 'role', part.role); set(e, 'aria-label', part.name ?? null)
-    if (part.aria) { for (const [k, v] of Object.entries(part.aria)) set(e, 'aria-' + k, v); return }
-    if (part.checked !== undefined) set(e, 'aria-checked', part.checked)
-    if (part.value) { set(e, 'aria-valuenow', part.value.now); set(e, 'aria-valuemin', part.value.min); set(e, 'aria-valuemax', part.value.max) }
+    const values = { checked: part.checked, valuenow: part.value?.now, valuemin: part.value?.min, valuemax: part.value?.max, ...part.aria }
+    const keys = new Set(Object.keys(values))
+    for (const key of ariaKeys.get(e) || []) if (!keys.has(key)) set(e, 'aria-' + key, null)
+    for (const [key, value] of Object.entries(values)) set(e, 'aria-' + key, value)
+    ariaKeys.set(e, keys)
   }
   const parts = (e, id, items, each) => {   // (the element's own children: a tab list's tabs, a menu's items)
     while (e.children.length > items.length) e.lastChild.remove()
@@ -197,7 +204,7 @@ function touchKeyboard (element, svg, w, then) {
   const type = ch => w.character((ch === ',' && !w.editingFree() ? '.' : ch).charCodeAt(0))
   const keyOf = (key, vk) => w.key(vk, { key, code: key })
   keys.addEventListener('focus', () => { if (!touch) return; const fit = () => svg.scrollIntoView({ block: 'center', behavior: 'smooth' }); window.visualViewport?.addEventListener('resize', fit, { once: true }); setTimeout(fit, 300) })
-  keys.addEventListener('keydown', e => { const vk = vkOf(e.key); if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter', 'Escape'].includes(e.key) && w.editing()) { keyOf(e.key, vk); e.preventDefault(); then() } })
+  keys.addEventListener('keydown', e => { const vk = vkOf(e.key); if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Enter', 'Escape'].includes(e.key) && w.editing()) { keyOf(e.key, vk); e.preventDefault(); then() } })
   keys.addEventListener('beforeinput', e => {
     if (!w.editing()) return
     if (e.inputType === 'deleteContentBackward') keyOf('Backspace', 0x08)
@@ -293,8 +300,8 @@ function menuLayer (element, core, bundle, w, name, svg, onMenu, then) {
 
 // --- a widget in an element: the core, this renderer, the browser's input and frames ---------------------------------------
 let nextMount = 0
-export function mount (element, core, bundle, { fit = false, size, scale = 1, state: initial, onChange, onCommand, onMenu, tokens: hostTokens, themes, fontBase, slotFallbacks, ...host } = {}) {
-  const w = core.widget(bundle, { fill: fit, fit })
+export function mount (element, core, bundle, { fit = false, size, scale = 1, occlusion = true, state: initial, onChange, onCommand, onMenu, tokens: hostTokens, themes, fontBase, slotFallbacks, ...host } = {}) {
+  const w = core.widget(bundle, { fill: fit, fit, occlusion })
   if (slotFallbacks) w.slotFallbacks(true)
   if (fontBase != null && host.assetBase == null) host.assetBase = fontBase
   if (hostTokens) w.setTokens(hostTokens)
@@ -379,7 +386,7 @@ export function mount (element, core, bundle, { fit = false, size, scale = 1, st
     pointerdown: e => { touch.pointer(e.pointerType); if (e.button === 2) return; try { svg.setPointerCapture?.(e.pointerId) } catch {} w.modifiers(e.shiftKey, e.ctrlKey, e.altKey); w.button(e.button); w.pointerDown(...point(e)); after() },
     pointerup: e => { if (e.button === 2) return; w.pointerUp(...point(e)); after() },
     pointerleave: () => { w.pointerMove(-1e6, -1e6); after() },
-    pointercancel: () => { w.pointerUp(-1e6, -1e6); after() },   // (a touch taken by the page - a scroll, a gesture: released, nowhere, so nothing is clicked)
+    pointercancel: () => { w.pointerCancel(); after() },   // (a touch taken by the page - a scroll, a gesture: released, nowhere, so nothing is clicked)
     contextmenu: e => { if (w.contextMenu(...point(e))) e.preventDefault(); after() },   // (the browser's own menu stays where nothing here used the click)
     wheel: e => { e.preventDefault(); w.modifiers(e.shiftKey, e.ctrlKey, e.altKey); w.wheel(...point(e), -e.deltaY / 100); after() },
     keydown: e => {
@@ -389,6 +396,7 @@ export function mount (element, core, bundle, { fit = false, size, scale = 1, st
       if (used && !w.focusLeft()) e.preventDefault()   // (out of the widget: the browser's Tab goes on to the page's next)
       after(); draw()   // (now, not at the next frame: what it opened hears shown, its focus taken, before the next key)
     },
+    keyup: e => { if (w.keyUp(vkOf(e.key), { key: e.key, code: e.code, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey })) e.preventDefault(); after() },
     focus: () => { if (!pressing && !ownFocus && w.focusIn(tabBack)) after() },   // (the page's Tab, into it: its first, or its last coming back)
     blur: e => { if (e.relatedTarget === touch.keys || menuPending) return; w.focusOut(); after() }   // (its menu open, the app's, elsewhere: the edit kept for its pick)
   }
@@ -440,7 +448,7 @@ export function mount (element, core, bundle, { fit = false, size, scale = 1, st
     slots: () => w.slots(),   // (each slot's box, in design units)
     destroy () {
       if (!alive) return
-      alive = false; unlanded?.(); cancelAnimationFrame(queued); clearTimeout(ariaTimer); document.removeEventListener('keydown', onTab, true); resized?.disconnect(); for (const q of [motionQuery, darkQuery, hoverQuery]) q?.removeEventListener('change', onMotion)
+      alive = false; w.focusOut(); for (const c of w.commands()) handled(c); unlanded?.(); cancelAnimationFrame(queued); clearTimeout(ariaTimer); document.removeEventListener('keydown', onTab, true); resized?.disconnect(); for (const q of [motionQuery, darkQuery, hoverQuery]) q?.removeEventListener('change', onMotion)
       menu.close(); tips.destroy(); touch.destroy(); aria.destroy(); svg.remove(); w.destroy()
     }
   }

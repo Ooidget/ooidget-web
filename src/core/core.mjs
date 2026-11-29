@@ -17,7 +17,7 @@ const cssFamily = font => font ? `${familyList(font)}, Inter, system-ui, sans-se
 // The browser's measuring: what a canvas says of a font, kept (a glyph at a size is asked once)
 export function browserMeasure () {
   const ctx = (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')).getContext('2d')
-  const inks = new Map(), lines = new Map(), below = new Map()
+  const inks = new Map(), lines = new Map(), below = new Map(), boxes = new Map()
   const plain = (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')).getContext('2d')   // (the markup's text: no stretch set)
   let font = '', weight = 0, stretch = '', family = ''
   const fontOf = (size, bold) => `${weight || (bold ? 600 : 400)} ${size}px ${cssFamily(family || font)}`
@@ -47,8 +47,13 @@ export function browserMeasure () {
       if (k === undefined) { plain.font = css; const m = plain.measureText('Hg'); k = m.fontBoundingBoxAscent != null ? (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 / 100 : (1984 - 494) / 2 / 2048; below.set(css, k) }
       return k
     },
+    lineBox (css) {   // (the line box's height, ascent and descent, per unit of size: a text's line placed at the top or the bottom of its box)
+      let k = boxes.get(css)
+      if (k === undefined) { plain.font = css; const m = plain.measureText('Hg'); k = m.fontBoundingBoxAscent != null ? (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 100 : (1984 + 494) / 2048; boxes.set(css, k) }
+      return k
+    },
     clipboardSet (text) { globalThis.navigator?.clipboard?.writeText(text).catch(() => {}) },
-    clear () { inks.clear(); lines.clear(); below.clear() }   // (fonts loaded: what was asked of the fallback no longer holds)
+    clear () { inks.clear(); lines.clear(); below.clear(); boxes.clear() }   // (fonts loaded: what was asked of the fallback no longer holds)
   }
 }
 
@@ -97,16 +102,17 @@ export async function createCore ({ moduleUrl, measure = true, wasmBinary, field
       try { return withText(family, f => !!M._oo_font_add(f, p, b.length)) } finally { M._free(p) }
     },
     heap: () => M.HEAPU8.length,   // (extends and behaviours: the plain components)
-    widget (bundle, { fill = false, fit = false } = {}) {   // (fill: an app fills its area; fit: any root fitted to it, as layout.md's fit)
+    widget (bundle, { fill = false, fit = false, occlusion = true } = {}) {   // occlusion affects paint only, never the logical tree
       const h = M._oo_new(measure ? 1 : 0)
       let held = null
       const load = b => { const next = acquire(b); withText(b.root ?? '', p => M._oo_adopt(h, next.handle, p)); release(held); held = next }
-      load(bundle); if (fill) M._oo_fill(h, 1); if (fit) M._oo_fit(h, 1)
+      load(bundle); if (fill) M._oo_fill(h, 1); if (fit) M._oo_fit(h, 1); M._oo_occlusion(h, occlusion ? 1 : 0)
       const page = ({ assetBase = '', drawSlot, primitives, drawUse } = {}) => withText(assetBase, p => M._oo_page(h, p, drawSlot ? 1 : 0, primitives ? 1 : 0, drawUse ? 1 : 0))
       const get = what => taken(M._oo_get(h, what))
       const opts = o => [o.zoom ?? 0, o.scale ?? 1, o.now ?? performance.now()]
       return {
         load,
+        occlusion: on => M._oo_occlusion(h, on ? 1 : 0),
         page,   // (what the page draws itself, and where its assets are)
         frame (w, ht, o = {}) {
           if (o.device) M._oo_device(h, o.device)   // (the page's devicePixelRatio: dithered gradients made on its pixels)
@@ -119,9 +125,11 @@ export async function createCore ({ moduleUrl, measure = true, wasmBinary, field
         pointerMove: (x, y, t) => !!M._oo_move(h, x, y, t ?? performance.now()),
         pointerDown: (x, y, t) => !!M._oo_down(h, x, y, t ?? performance.now()),
         pointerUp: (x, y, t) => !!M._oo_up(h, x, y, t ?? performance.now()),
+        pointerCancel: t => !!M._oo_cancel(h, t ?? performance.now()),
         contextMenu: (x, y, t) => !!M._oo_menu(h, x, y, t ?? performance.now()),
         wheel: (x, y, notches, t) => !!M._oo_wheel(h, x, y, notches, t ?? performance.now()),
         key: (vk, { key = '', code = '', shift = false, ctrl = false, alt = false, meta = false } = {}, t) => withText(key, pk => withText(code, pc => !!M._oo_key(h, vk, pk, pc, shift, ctrl, alt, meta, t ?? performance.now()))),   // (key, code: the KeyboardEvent's; left out, what vk means)
+        keyUp: (vk, { key = '', code = '', shift = false, ctrl = false, alt = false, meta = false } = {}, t) => withText(key, pk => withText(code, pc => !!M._oo_key_up(h, vk, pk, pc, shift, ctrl, alt, meta, t ?? performance.now()))),   // (key, code: the KeyboardEvent's; left out, what vk means)
         focusLeft: () => M._oo_focus_left(h),   // (input.md: 1, -1 when Tab took the focus out of the widget, once)
         focusIn: back => !!M._oo_focus_in(h, back),
         focusOut: () => M._oo_focus_out(h),
@@ -155,6 +163,11 @@ export async function createCore ({ moduleUrl, measure = true, wasmBinary, field
         commands: () => JSON.parse(get(1)),
         accessibility: () => JSON.parse(get(2)),
         boxes: () => JSON.parse(get(3)),
+        findAll: key => withText(key,p=>JSON.parse(taken(M._oo_find_all(h,p)))),
+        selection: () => JSON.parse(get(13)),   // (over the selectable layers: { anchor, focus }, each { path, layer, offset }; null: none)
+        selectionText: () => get(14),   // (what a copy of it gives)
+        select: range => withText(JSON.stringify(range ?? null), p => !!M._oo_select(h, p)),   // (as selection() gives it, null clears: false for one that can't be read, why in error(); checked against what is drawn by the next frame)
+        drawsMenus: on => M._oo_draws_menus(h, on),   // (on: a part's $menu drawn and answered by the core; off, as at first: a "$menu" command, answered by menuChosen)
         slots: () => JSON.parse(get(11)),   // (the last frame's: { name: [x, y, w, h] } in design units, drawn by the host or not)
         error: () => get(4),
         focusRequest: () => { const t = get(5); return t ? JSON.parse(t) : null },

@@ -87,6 +87,8 @@ function runTest (core, bundle, name, t) {
       if (step.click) { w.pointerMove(...step.click, tick()); w.pointerDown(...step.click, tick()); w.pointerUp(...step.click, tick()) }
       if (step.wheel) w.wheel(step.wheel[0], step.wheel[1], step.wheel[2], tick())
       if (step.key) { const k = step.key; w.key(vkOf(k.key), { key: k.key, code: k.code, shift: !!k.shiftKey, ctrl: !!k.ctrlKey, alt: !!k.altKey, meta: !!k.metaKey }, tick()) }
+      if (step.cancel) w.pointerCancel(tick())
+      if (step.keyUp) { const k = step.keyUp; w.keyUp(vkOf(k.key), { key: k.key, code: k.code, shift: !!k.shiftKey, ctrl: !!k.ctrlKey, alt: !!k.altKey, meta: !!k.metaKey }, tick()) }
       tick()
       const state = w.state(), commands = w.commands()
       if (step.expect && !holds(step.expect, state)) throw new Error(`step ${i}: state is ${JSON.stringify(state)}`)
