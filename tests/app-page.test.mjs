@@ -309,6 +309,21 @@ test("images: a bundle's asset by its name, any other name against the asset bas
   assert.deepEqual([pixel(picture, 100, 150), pixel(picture, 300, 150)], [RED, GREEN])
 }))
 
+test("an image's radius: its box's corners cut, in a window and in a snapshot", options, t => onPage(t, async page => {
+  const rounded = 'given.components.pictures.widget.layers.forEach(layer => { layer.radius = 20 })'
+  // (the two boxes side by side, each one's middle drawn, its corners not: points in the root's 100 x 50 units)
+  const spots = (picture, k, top = 0) => [[25, 25], [75, 25], [1, 1], [49, 49], [98, 1], [51, 49]].map(([x, y]) => pixel(picture, x * k, top + y * k))
+  const cut = ground => [RED, GREEN, ground, ground, ground, ground]
+  const taken = await page.snapshot('snapshot-rounded', { root: 'pictures', width: 100, height: 50, scale: 2 }, rounded)
+  assert.deepEqual(spots(taken, 2), cut([0, 0, 0]))   // (transparent there)
+  await page.evaluate(`(() => { const given = structuredClone(bundle); ${rounded}; shown.close()
+    window.shown = app.open({ element: document.getElementById('host'), width: 400, height: 300, bundle: given, root: 'pictures' }) })()`)
+  await page.evaluate("Promise.all([...document.querySelectorAll('#host image')].map(i => { const p = new Image(); p.src = i.getAttribute('href'); return p.decode() }))")
+  await page.settle()
+  // (four times as large and 50 down, as the test above has it, on the page's white)
+  assert.deepEqual(spots(await page.screenshot('rounded', 400, 300), 4, 50), cut([255, 255, 255]))
+}))
+
 test('snapshots: a root drawn into a PNG, with its state, themes, size, scale and images', options, t => onPage(t, async page => {
   const request = { root: 'pictures', width: 100, height: 50, scale: 2 }
   const plain = await page.snapshot('snapshot-pictures', request)
