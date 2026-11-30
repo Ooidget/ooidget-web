@@ -173,7 +173,23 @@ test('a callback may close its window', async t => {
   window.onChange(() => told.push('change'))
   window.onClose(() => told.push('close'))
   click(window, ADD)
-  assert.deepEqual(told, ['pressed', 'close'])
+  // (what the press wrote is told as the root is left, before the close)
+  assert.deepEqual(told, ['pressed', 'change', 'close'])
+})
+
+test('a window closed, or the application quit, mid-edit: the edit committed and told first', async t => {
+  const app = await application(t)
+  for (const close of [window => window.close(), () => app.quit()]) {
+    const window = form(app)
+    const told = []
+    window.onCommand((method, params) => told.push(`${method} ${params.value}`))
+    window.onChange(patch => told.push(patch.name))
+    window.onClose(() => told.push('close'))
+    click(window, FIELD)
+    window.type('!')
+    close(window)
+    assert.deepEqual(told, ['named Ada!', 'Ada!', 'close'])
+  }
 })
 
 test('a root asked for as a change is told waits for it, and is shown before the input returns', async t => {

@@ -59,6 +59,7 @@ export class AppWindow {
   #telling = false
   #scheduled = false
   #closed = false
+  #closeAsked = false   // (closed from inside the core's call mid-edit: closed once that returns)
   #callbacks = {}
 
   constructor ({ app, core, bundle, assetBase }, { element, title, root, width, height }) {
@@ -148,8 +149,20 @@ export class AppWindow {
     return true
   }
 
+  /**
+   * Closes the window, its root left first: an edit under way committed, its commands and changes told. Asked from a
+   * callback made inside the core's call while an edit is under way, once that returns.
+   */
   close () {
     if (this.#closed) return this.#app.fail(CLOSED)
+    // (inside the core's call with nothing under way to lose, at once)
+    if (this.#busy && this.#widget.editing()) {
+      this.#closeAsked = true
+      this.#schedule()
+      return true
+    }
+    if (!this.#busy) this.#leave()
+    if (this.#closed) return true   // (closed as it heard the root's last)
     this.#closed = true
     this.#app.closed(this)
     const destroy = () => { this.#surface.destroy(); this.#element?.remove() }
@@ -180,15 +193,12 @@ export class AppWindow {
     return true
   }
 
-  /** The bundle's themes that apply, by name (["Mode/dark"]). An edit under way is committed first. */
+  /** The bundle's themes that apply, by name (["Mode/dark"]). An edit under way goes on. */
   setThemes (names) {
     if (this.#closed) return this.#app.fail(CLOSED)
     if (!Array.isArray(names) || names.some(name => typeof name !== 'string')) return this.#app.fail('themes are a list of names')
     if (sameJson(names, this.#themes)) return true
     this.#themes = [...names]
-    // (the core lays everything out anew in other tokens, an edit with it: committed first, so nothing typed is lost)
-    this.#surface.finishComposition()
-    if (this.#widget.editing()) this.#widget.focusOut()
     this.#widget.setThemes(this.#themes)
     this.#surface.limit(this.minimumSize())   // (it may be written in tokens)
     this.environmentChanged()
@@ -331,10 +341,11 @@ export class AppWindow {
     this.#telling = true
     try {
       do {
+        if (this.#closeAsked) return void this.close()
         this.#tellCommands()
-        while (this.#pending && !this.#closed) this.#replaceRoot()
+        while (this.#pending && !this.#closed && !this.#closeAsked) this.#replaceRoot()
         this.#tellChanges()
-      } while (!this.#closed && (this.#pending || this.#queue.length))
+      } while (!this.#closed && (this.#closeAsked || this.#pending || this.#queue.length))
     } finally {
       this.#telling = false
     }
@@ -365,13 +376,18 @@ export class AppWindow {
     if (Object.keys(patch).length) this.#tell('change', jsonCopy(patch))
   }
 
-  // the root left - its edit committed, that commit's command and the changes told, the root still this one - then the
-  // one waiting (a root asked for meanwhile among them) in its place
-  #replaceRoot () {
+  // the root left, nothing of it lost: its edit committed, that commit's command and the changes told, the root still
+  // this one
+  #leave () {
     this.#surface.finishComposition()
     this.#widget.focusOut()
     this.#tellCommands()
     this.#tellChanges()
+  }
+
+  // the root left, then the one waiting (a root asked for meanwhile among them) in its place
+  #replaceRoot () {
+    this.#leave()
     if (this.#closed) return
     const { root, state } = this.#pending
     this.#pending = null

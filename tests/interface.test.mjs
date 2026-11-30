@@ -55,6 +55,21 @@ test('set checks props', () => {
   w.destroy()
 })
 
+// (as the core's SchemaCheck.h: the two hosts refuse the same)
+test('set checks props: a false schema, keywords of the wrong shape, names every object has, no props', () => {
+  const odd = { interface: { props: { never: false, any: true, o: { required: 'k', enum: 'x', properties: { never: false } } } } }
+  const taken = []
+  const set = (component, patch) => setChecked({ patch: given => taken.push(given) }, component, patch)
+  assert.equal(set(odd, { never: 1 })?.length, 1)
+  assert.equal(set(odd, { o: { never: 1 } })?.length, 1)
+  assert.equal(set(odd, { toString: 1 })?.length, 1)
+  assert.equal(set(odd, { constructor: 1 })?.length, 1)
+  assert.equal(set(odd, { any: 1, o: { k: 1, valueOf: 2 } }), null)
+  assert.equal(set({ interface: { props: null } }, { anything: 1 }), null)
+  assert.equal(schemaErrors({ type: 'object', required: ['toString'] }, {}).length, 1)
+  assert.equal(taken.length, 2)
+})
+
 test('host calls methods', () => {
   const w = widget()
   setChecked(w, volume, { volume: 0.9, muted: true })

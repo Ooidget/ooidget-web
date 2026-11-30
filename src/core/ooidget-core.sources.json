@@ -1,5 +1,5 @@
 {
- "commit": "97583baa73659f0b6ab95a151b52c4b32e08529f-dirty",
+ "commit": "5a85ed1199348478d263521c760b0e75f575d82f-dirty",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -12,8 +12,8 @@
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
-  "Core.cpp": "d7a2836dbdb967085b0c685cf68b11d7ca89b19c18587c2b9108fd2b41b3775b",
-  "Core.h": "add6c6d64e855d7313e2ad7c7d817994ed19620262433071f2b4b76f457ebae4",
+  "Core.cpp": "c10a48df7ae6328e9a77d4adb9a2f459545eb7f59286cbf254de6fb03b281fa5",
+  "Core.h": "b0532660f36165355dd587695b978fa83d8f575f2da4a0f48f01ae663096bb4c",
   "CoreDetail.h": "861cd80aa61ad29f0169d25a783755cffc9503fbca62b4b37536579227317bb9",
   "CorePhaseTrace.h": "940f5b1f0e0694e2d7c7fd3fa4523fb2508243305e414d89669d9d4c24ae51ac",
   "Corners.h": "7dc777a659e408bcf96c9ce74c0ac472c4c2a561cade44f6081e21296f1b5b3c",
@@ -24,7 +24,7 @@
   "DrawList.h": "ea948fc5296f52451ac3d27130bbf9e423c387ff77940817249412162350e5d6",
   "EditWrap.cpp": "742ca0d08eec3790855a7b356f0ce920c8948df66ec419e72ad6fa2c532da886",
   "EditWrap.h": "3af5865744e4dfec7b400e5351db2c05bdc7701706bfa23744823792b72f17c6",
-  "Embed.h": "e939d7b761316b8cbb973d990418006436c61f16c5f3e2e9bd4f0bc98fc4324a",
+  "Embed.h": "59ac9307b01ab2da5186c3ccb527ccbb340637eb92c67fdb169f6e885247aef1",
   "ExprTokens.h": "ee4050228ba211d03b383e273513e206e67bed88b31c61ba1214b84a3095b56a",
   "ExtensionSpelling.h": "582fddfb7aae06144aaee9862935a9caeb876dc4eb9904663594cf848ef5abc9",
   "Extensions.cpp": "066c2f4c0a20997c7e1f017a2c7f2892245b2d61df9d402beed2fd559e29c94a",
@@ -76,6 +76,6 @@
  },
  "outputs": {
   "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
-  "ooidget-core.wasm": "1870ff2bc898efc6ad971563edada8829edd0e1d6c7b27a05be5f7c67232bf52"
+  "ooidget-core.wasm": "a5dbd60ac4c9325a68df83fb91e8df5325f0394ab8338b527f0b3355f693f98e"
  }
 }

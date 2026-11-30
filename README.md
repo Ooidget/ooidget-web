@@ -56,7 +56,7 @@ window.setState({ title: "Today" });
 - A shown window's element starts `width` by `height` and is no smaller than its root's `minSize`; size it with
   `resize` or by the page's own rules. `window.close` closes it; a page cannot minimise or maximise it, so those
   commands do nothing.
-- A change of themes commits an edit under way. Timer delays are 0 to 2147483647 ms.
+- An edit under way goes on through a change of themes. Timer delays are 0 to 2147483647 ms.
 - Call `app.free()` when done with the application: it closes the windows, runs the posted work no loop ran, opens
   nothing more and gives the core its clipboard back.
 - Not there: minimise and maximise, an application's name, `env.resizing`, and a way to give a field's menu choice
@@ -109,7 +109,7 @@ window.onFileDrop((files) => console.log(files.map((f) => f.name)));
 ### Text input
 
 While a field is edited the page's focus is in a hidden input in the window, as for a mounted widget (above). A change
-of themes or of root under way commits what is composed with the rest of the edit.
+of root under way commits what is composed with the rest of the edit; a change of themes leaves it composing.
 
 ## One runtime
 

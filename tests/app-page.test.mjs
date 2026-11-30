@@ -95,9 +95,11 @@ test('a shown window, under a strict policy: it takes a click and typed text, an
   await page.screenshot('typed', 240, 70, 4)
   assert.equal(await page.evaluate("shown.setThemes(['Size/large'])"), true)
   assert.deepEqual(await minimum(), ['320px', '100px'])
-  // (the change of themes committed the edit; the root left has told it)
-  assert.deepEqual(await page.evaluate('told'), [['named', 'page'], [{ name: 'Ada Lovelace' }, 'page']])
+  // (the edit goes on through the change of themes, typed into; the root left commits it and tells it)
+  assert.deepEqual(await page.evaluate('[told, shown.editing]'), [[], true])
+  await page.type('!')
   assert.equal(await page.evaluate("shown.setRoot('bare')"), true)
+  assert.deepEqual(await page.evaluate('told.slice(0, 2)'), [['named', 'page'], [{ name: 'Ada Lovelace!' }, 'page']])
   assert.deepEqual(await minimum(), ['', ''])
 }))
 
@@ -141,14 +143,16 @@ const composing = async (page, text) => {
   await page.settle()
 }
 
-test('composition ended by what ends the edit - themes, a root, the page\'s focus -: kept, and nothing left showing', options, t => onPage(t, async page => {
+test('composition under way: it goes on through a change of themes; what ends the edit - a root, the page\'s focus - keeps it', options, t => onPage(t, async page => {
   const showing = () => page.evaluate("[...document.querySelectorAll('#host input')].some(e => e.style.opacity === '1')")
   await page.click(200, 34)
-  await composing(page, 'é')
+  await composing(page, 'e')
   assert.equal(await page.evaluate("shown.setThemes(['Size/large'])"), true)
   await page.settle()
-  assert.deepEqual([await page.evaluate('shown.state().name'), await page.evaluate('shown.editing'), await showing()], ['Adaé', false, false])
-  await page.click(200, 34)
+  assert.deepEqual([await page.evaluate('shown.editing'), await showing(), await focused(page)], [true, true, 'input'])
+  await page.send('Input.insertText', { text: 'é' })
+  await page.settle()
+  assert.equal(await showing(), false)
   await composing(page, 'ü')
   await page.evaluate('document.querySelector("#after").focus()')
   await page.settle()
@@ -159,6 +163,45 @@ test('composition ended by what ends the edit - themes, a root, the page\'s focu
   await page.settle()
   assert.deepEqual(await page.evaluate('told.map(([what]) => what)'), ['named', { name: 'Adaéüñ' }])
   assert.equal(await showing(), false)
+}))
+
+test('a typed emoji takes the width it is drawn with: no gap after it', options, t => onPage(t, async page => {
+  await page.click(200, 34)
+  await page.send('Input.insertText', { text: '\u{1F642}b' })
+  await page.settle()
+  // (from the emoji's origin to the next character's, and the emoji as the browser draws it at the field's size)
+  const [taken, drawn] = await page.evaluate(`(() => {
+    const at = ch => Number([...document.querySelectorAll('#host svg text')].find(t => t.textContent === ch).getAttribute('x'))
+    const canvas = new OffscreenCanvas(1, 1).getContext('2d'); canvas.font = '13px sans-serif'
+    return [at('b') - at('\u{1F642}'), canvas.measureText('\u{1F642}').width]
+  })()`)
+  assert.ok(Math.abs(taken - drawn) < 0.5, `${taken} taken, ${drawn} drawn`)
+}))
+
+// (the page's policy refuses style attributes: what the drawing styles - a text layer's, the text menu's - is set
+// all the same, and nothing is refused: onPage's check)
+test('the text menu, under a strict policy: drawn as styled', options, t => onPage(t, async page => {
+  assert.equal(await page.evaluate("shown.setRoot('words')"), true)
+  await page.settle()
+  const [left, top] = await page.corner()
+  // (a secondary press on the words, which the window shows in its middle)
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: left + 140, y: top + 150, button: 'right', clickCount: 1 })
+  await page.settle()
+  await page.screenshot('text-menu', 400, 300, 2)
+  const sizing = await page.evaluate("[...document.querySelectorAll('#host svg text')].filter(t => t.textContent === 'Copy').map(t => getComputedStyle(t).fontOpticalSizing)")
+  assert.deepEqual(sizing, ['none'])
+}))
+
+test('markup under a strict policy: its style attributes set, nothing else of it rewritten', options, t => onPage(t, async page => {
+  const made = await page.evaluate(`(async () => {
+    const { setMarkup } = await import('/web/src/core/safe-markup.mjs')
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    document.querySelector('#host svg').append(g)
+    setMarkup(g, '<text aria-label="a style=b, &gt; c style = d" data-tip=\\'<x style="y">\\' style="font-optical-sizing:none">say style="loud"</text><rect data-a="1"style="opacity:0.5"/>')
+    const [text, rect] = g.children
+    return [text.getAttribute('aria-label'), text.getAttribute('data-tip'), text.textContent, text.style.fontOpticalSizing, rect.style.opacity]
+  })()`)
+  assert.deepEqual(made, ['a style=b, > c style = d', '<x style="y">', 'say style="loud"', 'none', '0.5'])
 }))
 
 test('a mounted widget destroyed with a composition under way commits it', options, t => onPage(t, async page => {
@@ -357,14 +400,11 @@ test('snapshots: steps given to the root, an unknown one refused; nothing copied
   const words = { root: 'words', width: 200, height: 40 }
   const selected = await page.snapshot('snapshot-selected', { ...words, steps: [{ select: range }] })
   assert.notDeepEqual(selected.px, (await page.snapshot('snapshot-unselected', words)).px)
-  // (the text menu opened and its first item, Copy, pressed; the core's menu writes style attributes, which this page's
-  //  policy refuses as they are drawn - the picture, a document of its own, has them)
+  // (the text menu opened and its first item, Copy, pressed)
   const large = { ...words, width: 400, height: 300 }
   const menu = await page.snapshot('snapshot-menu', { ...large, steps: [{ select: range }, { menu: [60, 150] }] })
   assert.ok(pixel(menu, 200, 195)[0] > 200, 'the menu shows past the root, which ends 186 down')
   await page.snapshot('snapshot-menu-copy', { ...large, steps: [{ select: range }, { menu: [60, 150] }, { click: [100, 183] }] })
-  // (those and no other: kept out of the page's own count)
-  assert.deepEqual(await page.evaluate("[...new Set(violations.splice(0))]"), ['style-src-attr inline'])
   assert.deepEqual(await page.evaluate('copied'), [])
   assert.match((await page.snapshot('', { ...request, steps: ['PageUp'] })).why, /key 'PageUp' is none of/)
   assert.match((await page.snapshot('', { ...request, steps: [{ drag: [1, 1] }] })).why, /step is a key name, menu, move, click, type or select/)
