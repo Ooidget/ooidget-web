@@ -6,6 +6,10 @@
   "main": "src/ooidget.js",
   "exports": {
     ".": "./src/ooidget.js",
+    "./app": {
+      "types": "./src/app.d.ts",
+      "default": "./src/app.js"
+    },
     "./trace": "./src/trace.js",
     "./element": {
       "types": "./src/element.d.ts",

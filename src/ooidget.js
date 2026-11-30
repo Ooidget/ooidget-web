@@ -13,25 +13,9 @@
 import { createCore } from './core/core.mjs'
 import { mountWidgetOn } from './core/render-svg.mjs'
 import * as iface from './core/interface.mjs'
+import { fieldPicture } from './field-pictures.js'
 
-// a procedural field's picture, made on the GPU (fields.js, WebGPU) the first time a field and a size are asked for: '' until it
-// lands, then its PNG; without WebGPU none, as the specification has it
-let fields = null
-const fieldPictures = new Map()
-function field (f, w, h, density, landed) {
-  const key = `${JSON.stringify(f)}|${w}x${h}`, have = fieldPictures.get(key)
-  if (have !== undefined) return have || ''
-  fieldPictures.set(key, null)
-  fields ??= import('./fields.js').then(m => m.createFields()).catch(err => { console.warn('fields:', err); return null })
-  fields.then(F => F?.render(f, w, h, { x0: 0.5 / density, y0: 0.5 / density, step: 1 / density, z0: 0 })).then(img => {
-    if (!img || img.error) { if (img?.error) console.warn('field:', img.error); return }
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(img, 0, 0)
-    fieldPictures.set(key, c.toDataURL()); landed()
-  }).catch(err => console.warn('field:', err))
-  return ''
-}
-
-export const core = await createCore({ moduleUrl: new URL('./core/ooidget-core.js', import.meta.url).href, field })
+export const core = await createCore({ moduleUrl: new URL('./core/ooidget-core.js', import.meta.url).href, field: fieldPicture })
 
 /** A widget in an element: options { state, scale, fit, onChange, onCommand, onMenu, drawSlot, primitives, drawUse, fontBase,
  * assetBase, tokens, themes }; the handle { state, setState, set, call, forceState, slots, stats, profile, editCommand,
