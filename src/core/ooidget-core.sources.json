@@ -1,5 +1,5 @@
 {
- "commit": "874590e0a937da2b1f2c05992b9f67b0efe2a9a8",
+ "commit": "d93f9353deed2105cddba81cecdce4cf3a184a78",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -12,7 +12,7 @@
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
-  "Core.cpp": "c10a48df7ae6328e9a77d4adb9a2f459545eb7f59286cbf254de6fb03b281fa5",
+  "Core.cpp": "5589027814cd470dca04f1bf3184954e017875fbcb05e2604c807e48d1bb7e3f",
   "Core.h": "b0532660f36165355dd587695b978fa83d8f575f2da4a0f48f01ae663096bb4c",
   "CoreDetail.h": "861cd80aa61ad29f0169d25a783755cffc9503fbca62b4b37536579227317bb9",
   "CorePhaseTrace.h": "940f5b1f0e0694e2d7c7fd3fa4523fb2508243305e414d89669d9d4c24ae51ac",
@@ -76,6 +76,6 @@
  },
  "outputs": {
   "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
-  "ooidget-core.wasm": "a5dbd60ac4c9325a68df83fb91e8df5325f0394ab8338b527f0b3355f693f98e"
+  "ooidget-core.wasm": "5e6a1d1b1edcde485631305a4070640a20815e33236f82e2b66cadff9c6178ff"
  }
 }
