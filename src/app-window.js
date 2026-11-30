@@ -8,6 +8,7 @@ import { vkOf } from './core/core.mjs'
 import { callMethod, setChecked } from './core/interface.mjs'
 import { changedMembers, hasComponent, isLength, isObject, isText, jsonCopy, jsonObject, sameJson } from './app-values.js'
 import { HeadlessSurface, ShownSurface, windowElement } from './app-surface.js'
+import { listenForDrops } from './app-files.js'
 
 // the commands a host does itself (interaction.md): a page's window can be closed, not minimised or maximised
 const WINDOW_COMMANDS = { 'window.close': window => window.close(), 'window.minimise': () => {}, 'window.maximise': () => {} }
@@ -15,11 +16,35 @@ const WINDOW_COMMANDS = { 'window.close': window => window.close(), 'window.mini
 const CALLS = ['pointerMove', 'pointerDown', 'pointerUp', 'pointerCancel', 'contextMenu', 'wheel', 'key', 'keyUp', 'character', 'paste', 'editCommand', 'menuChosen', 'focusIn', 'focusOut', 'method']
 const CLOSED = 'the window is closed'
 
+// the host's environment given to a widget, with the themes that apply (with none named, the document's own are the active
+// ones: styles-tokens.md, Themes)
+export function giveEnvironment (widget, app, bundle, themes) {
+  const env = { ...app.environment(), themes: themes.length ? themes : bundle.tokens?.$metadata?.activeThemes ?? [] }
+  widget.env(env)
+  widget.reducedMotion(!!env.reducedMotion)
+}
+
+// a paragraph as the browser wraps it, measured in the page, out of sight
+function paragraphHeight (text, size, width, family) {
+  const block = document.createElement('div')
+  const families = [family && JSON.stringify(family), 'Inter', 'system-ui', 'sans-serif'].filter(Boolean).join(', ')
+  Object.assign(block.style, {
+    position: 'fixed', left: '-100000px', top: '0', visibility: 'hidden', width: `${width}px`, margin: '0', padding: '0',
+    font: `${size}px/normal ${families}`, whiteSpace: 'pre-wrap', overflowWrap: 'break-word'
+  })
+  block.textContent = text
+  document.body.append(block)
+  const height = block.getBoundingClientRect().height
+  block.remove()
+  return height
+}
+
 export class AppWindow {
   #app
   #core
   #bundle
   #element
+  #assetBase
   #title
   #size   // (the area asked for: a new surface's; null told: not yet drawn)
   #told = null
@@ -36,10 +61,11 @@ export class AppWindow {
   #closed = false
   #callbacks = {}
 
-  constructor ({ app, core, bundle }, { element, title, root, width, height }) {
+  constructor ({ app, core, bundle, assetBase }, { element, title, root, width, height }) {
     this.#app = app
     this.#core = core
     this.#bundle = bundle
+    this.#assetBase = assetBase
     this.#size = { width, height }
     this.#element = element ? windowElement(element, width, height) : null
     this.#title = title
@@ -48,6 +74,14 @@ export class AppWindow {
     } catch (error) {
       this.#element?.remove()
       throw error
+    }
+    if (this.#element) {
+      const drops = {
+        hover: over => this.#tell('fileHover', over),
+        drop: files => this.#tell('fileDrop', files),
+        takesDrops: () => !!this.#callbacks.fileDrop
+      }
+      listenForDrops(this.#element, drops, why => this.#app.fail(why))
     }
   }
 
@@ -63,6 +97,10 @@ export class AppWindow {
   onRoot (heard) { this.#callbacks.root = heard }
   /** `heard()`: the window is going away; once. */
   onClose (heard) { this.#callbacks.close = heard }
+  /** `heard(over)`: files dragged from outside the page are over the window, or have left it. */
+  onFileHover (heard) { this.#callbacks.fileHover = heard }
+  /** `heard(files)`: the files dropped on the window, as openFiles gives them. */
+  onFileDrop (heard) { this.#callbacks.fileDrop = heard }
 
   #tell (what, ...args) {
     try { this.#callbacks[what]?.(...args) } catch (error) { this.#app.report(error) }
@@ -149,6 +187,7 @@ export class AppWindow {
     if (sameJson(names, this.#themes)) return true
     this.#themes = [...names]
     // (the core lays everything out anew in other tokens, an edit with it: committed first, so nothing typed is lost)
+    this.#surface.finishComposition()
     if (this.#widget.editing()) this.#widget.focusOut()
     this.#widget.setThemes(this.#themes)
     this.#surface.limit(this.minimumSize())   // (it may be written in tokens)
@@ -163,13 +202,7 @@ export class AppWindow {
     this.#surface.redraw()
   }
 
-  #giveEnvironment (widget) {
-    // (with none named, the document's own are the active ones: styles-tokens.md, Themes)
-    const themes = this.#themes.length ? this.#themes : this.#bundle.tokens?.$metadata?.activeThemes ?? []
-    const env = { ...this.#app.environment(), themes }
-    widget.env(env)
-    widget.reducedMotion(!!env.reducedMotion)
-  }
+  #giveEnvironment (widget) { giveEnvironment(widget, this.#app, this.#bundle, this.#themes) }
 
   /** A face was added: laid out again in it. */
   refont () {
@@ -242,7 +275,8 @@ export class AppWindow {
   #surfaceFor (widget, bundle) {
     if (!this.#element) return new HeadlessSurface(widget, this.#size.width, this.#size.height)
     const heard = command => { this.#queue.push(command); this.#schedule() }
-    return new ShownSurface({ element: this.#element, core: this.#core, widget, bundle, heard, keys: event => this.#pasteKey(event) })
+    const given = { element: this.#element, core: this.#core, widget, bundle, assetBase: this.#assetBase, heard, keys: event => this.#pasteKey(event) }
+    return new ShownSurface(given)
   }
 
   // --- state ------------------------------------------------------------------------------------------------------------
@@ -334,6 +368,7 @@ export class AppWindow {
   // the root left - its edit committed, that commit's command and the changes told, the root still this one - then the
   // one waiting (a root asked for meanwhile among them) in its place
   #replaceRoot () {
+    this.#surface.finishComposition()
     this.#widget.focusOut()
     this.#tellCommands()
     this.#tellChanges()
@@ -385,6 +420,17 @@ export class AppWindow {
   }
 
   textWidth (text, size, family, weight) { return this.#app.textWidth(text, size, family, weight) }
+
+  /**
+   * The height the browser's text takes in `family`, at `size`, wrapped at `width` (its own wrapping, which need not be
+   * the runtime's paragraph layout); 0 when it fails: it needs a page.
+   */
+  paragraphHeight (text, size, width, family = '') {
+    if (this.#closed) return this.#app.fail(CLOSED), 0
+    if (!isText(text) || !isText(family) || !isLength(size) || !isLength(width)) return this.#app.fail('a height is of a text, at a size, in a width and a family'), 0
+    if (typeof document !== 'object') return this.#app.fail("a paragraph's height needs a page"), 0
+    return paragraphHeight(text, size, width, family)
+  }
 
   // --- input ------------------------------------------------------------------------------------------------------------
   // A shown window takes the page's input itself. These give a window input as the platform would: a headless window's

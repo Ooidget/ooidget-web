@@ -27,6 +27,7 @@ export class HeadlessSurface {
   title () {}
   hasFocus () { return false }
   focus () {}
+  finishComposition () {}
   menuClosed () {}
   destroy () { this.#widget.destroy() }
 }
@@ -49,7 +50,7 @@ export class ShownSurface {
   #stale = false
 
   /** `heard(command)`: a command the mounting took from the widget. `keys(event)`: a key, before the mounting's. */
-  constructor ({ element, core, widget, bundle, heard, keys }) {
+  constructor ({ element, core, widget, bundle, assetBase, heard, keys }) {
     this.#element = element
     this.#keys = keys
     element.addEventListener('keydown', keys, true)
@@ -58,7 +59,7 @@ export class ShownSurface {
     let made = { ...widget, env: () => {}, reducedMotion: () => {} }
     const lending = { ...core, widget: (...args) => { const w = made ?? core.widget(...args); made = null; return w } }
     // (what a mounting says as it is destroyed is of a root already left)
-    this.#view = mount(element, lending, bundle, { fit: true, onCommand: command => { if (!this.#gone) heard(command) } })
+    this.#view = mount(element, lending, bundle, { fit: true, assetBase, onCommand: command => { if (!this.#gone) heard(command) } })
   }
 
   size () { return { width: this.#element.clientWidth, height: this.#element.clientHeight } }
@@ -73,8 +74,10 @@ export class ShownSurface {
   }
 
   title (text) { this.#element.setAttribute('aria-label', text) }
-  hasFocus () { return this.#element.ownerDocument.activeElement === this.#view.svg }
+  hasFocus () { return this.#view.focused }
   focus () { this.#view.focus() }
+  /** What an input method is composing typed into its field now, before something ends the edit. */
+  finishComposition () { this.#view.finishComposition() }
   menuClosed () { this.#view.menuClosed() }
   destroy () {
     this.#gone = true

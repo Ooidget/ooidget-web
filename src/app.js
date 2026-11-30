@@ -1,6 +1,7 @@
 // @ooidget/web/app: the application host (https://ooidget.org/spec/app-host) in a page - windows of Ooidget components,
-// the app loop, state and commands, the clipboard, timers, text measuring and the environment. A shown window lives in an
-// element of the page; a headless one needs no DOM (node, tests).
+// the app loop, state and commands, the clipboard, file dialogs and drop, timers, text measuring, images, module calls,
+// snapshots and the environment. A shown window lives in an element of the page; a headless one needs no DOM (node,
+// tests).
 //
 //   import { createApplication } from '@ooidget/web/app'
 //   const app = await createApplication()
@@ -9,7 +10,9 @@
 //
 // No operation throws: one that fails does nothing, answers false (or null) and leaves the reason in app.lastError.
 import { createCore } from './core/core.mjs'
-import { AppWindow } from './app-window.js'
+import { FileDialogs } from './app-files.js'
+import { drawSnapshot, snapshotRequest } from './app-snapshot.js'
+import { AppWindow, giveEnvironment } from './app-window.js'
 import { fieldPicture } from './field-pictures.js'
 import { hasComponent, isLength, isObject, isText, jsonCopy, jsonObject } from './app-values.js'
 
@@ -35,6 +38,8 @@ const SCHEMES = { dark: '(prefers-color-scheme: dark)', hover: '(hover: hover)',
 const LONGEST_DELAY = 2147483647
 // the cores an application has: each core has one clipboard port, so one application
 const taken = new WeakSet()
+// (the call into the core under way is no window's: what it copies goes nowhere - a snapshot's steps)
+const NO_CLIPBOARD = { copyRefused () {} }
 
 const pageClipboard = {
   read: () => navigator.clipboard.readText(),
@@ -52,10 +57,12 @@ const soon = typeof setImmediate === 'function'
 /**
  * The application: one a page, and one a core. Options: core (a createCore() of this package's; else one is made),
  * uiFont (the interface's face: bytes or an address), clipboard ({ read(), write(text) }, each answering now or later;
- * else the page's), matchMedia (else the page's). Null, the reason logged, when the core has an application already.
+ * else the page's), matchMedia (else the page's), assetBase (the address an image's name, or a face's, is resolved
+ * against when the bundle has no asset of that name; else the page's own). Null, the reason logged, when the options
+ * cannot be taken or the core has an application already.
  */
 export async function createApplication (options) {
-  const { core, uiFont, clipboard = pageClipboard, matchMedia = globalThis.matchMedia?.bind(globalThis) } = options ?? {}
+  const { core, uiFont, clipboard = pageClipboard, matchMedia = globalThis.matchMedia?.bind(globalThis), assetBase = '' } = options ?? {}
   const canvas = typeof document === 'object' || typeof OffscreenCanvas === 'function'
   const own = core ?? await createCore({
     moduleUrl: new URL('./core/ooidget-core.js', import.meta.url).href,
@@ -68,7 +75,7 @@ export async function createApplication (options) {
   }
   let app
   try {
-    app = new Application(own, clipboard, matchMedia)
+    app = new Application(own, { clipboard, matchMedia, assetBase })
   } catch (error) {
     console.error('ooidget: no application with these options:', error)
     return null
@@ -91,14 +98,20 @@ class Application {
   #overrides = {}
   #environmentHeard = null
   #ruler = null
+  #faces = []   // (the application's, { family, bytes }: a snapshot's picture carries them)
+  #assetBase
+  #dialogs
   #pagePort   // (where the core's copies went before this application: they go there again)
   #freeing = false
   #freed = false
   /** The window whose call into the core is under way: whose copy the clipboard port is given. */
   active = null
 
-  constructor (core, clipboard, matchMedia) {
+  constructor (core, { clipboard, matchMedia, assetBase }) {
+    if (!isText(assetBase)) throw new Error('an asset base is an address')
     this.#core = core
+    this.#assetBase = assetBase
+    this.#dialogs = new FileDialogs(globalThis, why => this.fail(why))
     this.#clipboard = clipboard
     this.#watch(matchMedia)
     this.#pagePort = core.ports.clipboardSet
@@ -132,7 +145,7 @@ class Application {
       if (rest.title !== undefined && !isText(rest.title)) throw new Error('a title is a text')
       const document = isText(bundle) ? JSON.parse(bundle) : bundle
       if (!hasComponent(document, root)) throw new Error(`the bundle has no component ${isText(root) ? root : 'of that name'}`)
-      const window = new AppWindow({ app: this, core: this.#core, bundle: document }, { root, width, height, ...rest })
+      const window = new AppWindow({ app: this, core: this.#core, bundle: document, assetBase: this.#assetBase }, { root, width, height, ...rest })
       this.#windows.add(window)
       this.#pump()   // (work that waited out a time with no window)
       return window
@@ -194,6 +207,8 @@ class Application {
     this.#freed = true
     for (const id of [...this.#timers.keys()]) this.cancel(id)
     for (const [query, listener] of this.#media) query.removeEventListener?.('change', listener)
+    this.#dialogs.dismiss()
+    this.#core.dropModules()
     this.#ruler?.destroy()
     this.#ruler = null
     if (this.#pagePort) this.#core.ports.clipboardSet = this.#pagePort
@@ -232,6 +247,96 @@ class Application {
     return this.#timers.delete(timer)
   }
 
+  // --- files --------------------------------------------------------------------------------------------------------
+
+  /**
+   * The browser's dialog to choose files (`many`: more than one) or a folder (`folders`), of `filters`' kinds: a promise
+   * of the files chosen, [] when cancelled, null when it cannot be shown. Ask from a person's input. A page's dialog has
+   * no title of the application's, and is the page's whatever `window` is given.
+   */
+  openFiles (options) { return this.#dialog(options, () => this.#dialogs.open(options)) }
+
+  /**
+   * Where to save, `suggestedName` offered: a promise of [the file], [] when cancelled, null when it cannot be asked.
+   * Without a save picker the file is a download: given at once, cancelled or not, and written by downloading.
+   */
+  saveFile (options) { return this.#dialog(options, () => this.#dialogs.save(options)) }
+
+  async #dialog (options, show) {
+    try {
+      if (this.#freeing) throw new Error('the application is freed')
+      if (options?.window !== undefined && !this.#windows.has(options.window)) throw new Error("a dialog's window is an open one of the application's")
+      return await show()
+    } catch (error) {
+      this.fail(error)
+      return null
+    }
+  }
+
+  // --- module calls -------------------------------------------------------------------------------------------------
+
+  /** The code modules of a bundle (or of its JSON text), in place of any added before: what call calls. */
+  addModules (bundle) {
+    try {
+      if (this.#freeing) throw new Error('the application is freed')
+      this.#core.addModules(isText(bundle) ? JSON.parse(bundle) : bundle)
+      return true
+    } catch (error) {
+      return this.fail(error)
+    }
+  }
+
+  /**
+   * A module's exported function called with the argument, a JSON value: its result, or undefined when it cannot be done
+   * (a result may be null). The modules run in the core, apart from the components', on the page's thread, which waits.
+   */
+  call (module, fn, argument = null) {
+    try {
+      if (this.#freed) throw new Error('the application is freed')
+      if (!isText(module) || !isText(fn)) throw new Error('a call is of a function of a module, by their names')
+      const text = JSON.stringify(argument)
+      if (text === undefined) throw new Error('an argument is a JSON value')
+      return JSON.parse(this.#core.callModule(module, fn, text))
+    } catch (error) {
+      this.fail(error)
+      return undefined
+    }
+  }
+
+  // --- snapshots ----------------------------------------------------------------------------------------------------
+
+  /**
+   * A root drawn offscreen, without a window, into a PNG of width * scale by height * scale pixels: { bundle, root,
+   * state, themes, width, height, scale, steps }, as the specification's snapshot has them. A promise of the PNG's bytes,
+   * or null: it needs a page to draw in.
+   */
+  async snapshot (options) {
+    try {
+      if (this.#freeing) throw new Error('the application is freed')
+      const request = snapshotRequest(options)
+      if (typeof document !== 'object') throw new Error('a snapshot needs a page to draw in')
+      const host = {
+        core: this.#core,
+        faces: this.#faces,
+        assetBase: this.#assetBase,
+        prepare: widget => giveEnvironment(widget, this, request.bundle, request.themes),
+        quietly: work => this.#quietly(work)
+      }
+      return await drawSnapshot(host, request)
+    } catch (error) {
+      this.fail(error)
+      return null
+    }
+  }
+
+  // (asked after a snapshot's wait: freed meanwhile, the core's copies go where they went before, so nothing is run)
+  #quietly (work) {
+    if (this.#freeing) throw new Error('the application is freed')
+    const outer = this.active
+    this.active = NO_CLIPBOARD
+    try { work() } finally { this.active = outer }
+  }
+
   // --- the clipboard ------------------------------------------------------------------------------------------------
 
   /** Puts `text` on the clipboard: a promise of whether it took it (a page's clipboard answers later). */
@@ -253,6 +358,7 @@ class Application {
   #copied (text) {
     const window = this.active
     if (!window) return this.#pagePort?.(text)
+    if (window === NO_CLIPBOARD) return
     this.copyText(text).then(took => { if (!took) this.post(() => window?.copyRefused()) })
   }
 
@@ -268,6 +374,7 @@ class Application {
       const bytes = await fontBytes(source)
       if (!this.#core.addFont(family, bytes)) throw new Error(`the face ${family} could not be read`)
       if (typeof FontFace === 'function' && typeof document === 'object') document.fonts.add(await new FontFace(family, bytes).load())
+      this.#faces.push({ family, bytes })
       this.#core.ports.clear?.()
       for (const window of this.#windows) window.refont()
       return true

@@ -29,7 +29,7 @@ class Driver {
   observed = {}
   onCommand = null
   switched = null
-  last = {}   // ("copied", "accepted", "posted": of the last step that says)
+  last = {}   // ("copied", "accepted", "posted", "answered", "result": of the last step that says)
 
   async start ({ uiFont, fonts = [], bundle }) {
     const clipboard = { read: () => this.clipboard, write: text => !this.refuses && (this.clipboard = text, true) }
@@ -117,6 +117,12 @@ class Driver {
     })
   }
 
+  moduleCall ({ module, function: fn, argument }) {
+    const result = this.app.call(module, fn, argument)
+    this.last.answered = result !== undefined
+    this.last.result = result ?? null
+  }
+
   async step (verb, value) {
     const steps = {
       open: () => this.open(value),
@@ -149,6 +155,8 @@ class Driver {
       free: () => { this.app.free(); this.window = null },
       measure: () => this.widths.push(this.app.textWidth(value.text, value.size, value.family, value.weight)),
       wait: () => wait(value),
+      addModules: () => { this.last.accepted = this.app.addModules(value) },
+      moduleCall: () => this.moduleCall(value),
       observe: () => { this.observed[value] = this.observation() }
     }
     if (!Object.hasOwn(steps, verb)) throw new Error(`unknown step ${verb}`)

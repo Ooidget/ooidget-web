@@ -1,5 +1,5 @@
 {
- "commit": "1ff187476bfeefdcb7f46bec5fcfc38632eb52f9",
+ "commit": "97583baa73659f0b6ab95a151b52c4b32e08529f-dirty",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -7,13 +7,13 @@
   "Bevel.h": "44cc7b2bfeaa8e31c5871a0ae8e5ce8e2313a6492515a35271c55accb46ce734",
   "BlackMultiply.h": "212913efdc6281b4041d13a056df1ae20e794b57ee139a06abb8af6f5fc48a0b",
   "Blend.h": "055f2f0cbaee228b1c79e96be3db2470b4f4c62911b3bfca3adb2519f8d58ec9",
-  "Bundle.h": "e6bad28ceeb628175f956ede512e707bb5fc74f104f7c0973254f19b0f66af0f",
-  "CMakeLists.txt": "630d4fb0056e790bace95a48bb90f10912f1972bc1abb64774e25279ef3b0424",
+  "Bundle.h": "0108c672a486e0bd71296a5fab0e5cc20a6611e336a4036d3c952d3e639a828d",
+  "CMakeLists.txt": "54d17893e46afc27b9344928f4055ba7451f7db7f4d6e909a88f8002ab8a4653",
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
-  "Core.cpp": "6c9454adbe0b4cb544a93ddaf8754110d48e6bbe3a079e8f93732eb4d829ff81",
-  "Core.h": "89e160c7aaecd346692dbe4bccb39d25b9dd16a83a24072226c1d79c67c642d2",
+  "Core.cpp": "d7a2836dbdb967085b0c685cf68b11d7ca89b19c18587c2b9108fd2b41b3775b",
+  "Core.h": "add6c6d64e855d7313e2ad7c7d817994ed19620262433071f2b4b76f457ebae4",
   "CoreDetail.h": "861cd80aa61ad29f0169d25a783755cffc9503fbca62b4b37536579227317bb9",
   "CorePhaseTrace.h": "940f5b1f0e0694e2d7c7fd3fa4523fb2508243305e414d89669d9d4c24ae51ac",
   "Corners.h": "7dc777a659e408bcf96c9ce74c0ac472c4c2a561cade44f6081e21296f1b5b3c",
@@ -34,11 +34,14 @@
   "GradientRepeat.h": "26cf72779827b7c37ee7d471c8bfe595bf886cb07c7dfbb1df40e1ea0bbc0fcd",
   "Hash.h": "ee920f04b491eed313f627e692f6a0a8da1351b88ab56ecd9c4a62581cdb698b",
   "InstanceCost.h": "981f7ca2d609771792f1fa9148f4b61e894b1b39f87a72a78aef77f65b10852a",
+  "JsonDepth.h": "a6dc80bb68c92360fc816394b5ffe97f201a3a49158d9f0bfb82551abf8b6a89",
   "JsonToJs.h": "6ff6e2d4688d7e3ef3fa31ad4fbf7e2f995b59da3a83bd46bec817a8cfb843e7",
   "LayerFilter.h": "6759b695b6b6e860822ca8a907b3ee0d997ce593a90bf8225776265e928d43b5",
   "Layout.cpp": "357216d047129a2d2ef282535d2e8314e5d001f3da4d72e3f9a553f271bd153e",
   "Layout.h": "5b1ba91264766ae10eec8220aaf66cdebaca096612df43ccbe27364995aff615",
   "LayoutProfiles.h": "a92cb4b8b82619b4d18a7db36b4beb3f70ba267e3d33691a827533dcd145e3fc",
+  "ModuleCalls.cpp": "5aaf6df13a40f4ee43d9c7596134ff3b9d1254fd148cef5a1ffa4a7ce0d24cee",
+  "ModuleCalls.h": "7f5a14206c5f1d3e6a5185b315de6a025cfe7af8c64b2047242cfccb5160bacc",
   "Motion.cpp": "aabf7946cac7539eb9eb438f167097bcf2038413e15aa834a6d0022b9debc94e",
   "Motion.h": "5291dada0e46455c1d88e1fd8040597837b8a1c1d0af14116fb2d83662819a2f",
   "Occlusion.h": "b0f965de3c3e27491e4392717e38ffe21b0ab29da7e0b4ad08a31143b701359f",
@@ -52,8 +55,8 @@
   "Snap.h": "f2b89b90878a8ef70ec7cea27a697866ea17ea40938af3826fc16bb9b290de1c",
   "SvgSubset.h": "e93d903721249afaec4ed13bd872d1f03a075b70b38f033a8543996908de1a05",
   "SvgTexts.h": "6a85b5e4b3e0dd826b6546486b274d9f8e955b63085726f55a44c1e20620d8b3",
-  "SvgWrite.cpp": "b3784de6973f87fcd4ec504a897340f0e7dae3dd3f8aa03058e2d1757633b578",
-  "SvgWrite.h": "6ab0f3eba2e4a4901c1a66fb1b1852827fd5e1f2016a70397267fd2157c04144",
+  "SvgWrite.cpp": "4306b2a804c20d0b2b1219d2334a8372956adeb03eedd91e915e005493d4bc61",
+  "SvgWrite.h": "9d8f0aa90d93fd004d22c22112d9f241786837d3f55cc7b456b4792a52fa11e6",
   "TextDefaults.h": "39c9243bdd6ff807ba1a8cb1a6e9ccb1f9d9f0d43d8add7d4a11881b65a25c84",
   "TextLayout.cpp": "f7abb2c4220b8038b5c45e1000fd361f4d63600a83a0ec411e4e5b6b0399ff80",
   "TextLayout.h": "989d4b127a270095dbbadb5796edad7bf637f89aa56328cd3499ad17b3c6a726",
@@ -67,12 +70,12 @@
   "plugin/Plugins.h": "dd5ca220fc9f3889643edebe804df334aa12980d2adea99ca906aa5d438eb895",
   "plugin/ooidget_plugin.h": "67906f4464d1c0b7ff284b4ee0f01815110fc7722007ab74369ef9c038b8fa49",
   "quickjs-atom-patch.json": "1c6a46c1768a4ad6f3e2cd55c6777b5ffa24e8b7ed16024a9e36cc474def1e33",
-  "wasm/Wasm.cpp": "9934f75aaa3496f609ed5601e5a479ba9e0c4ed819354aa36d0d2e2764098ff0",
-  "wasm/build.mjs": "380cff9f6aae57dab1128c455e2165147ca5194fc51eaf4dea9e139aa67f63a9",
+  "wasm/Wasm.cpp": "9c0f19ad46b144fabd9c429efc62cccc56069cffb421b8c78395361401906542",
+  "wasm/build.mjs": "94dcfafae578b154916d4b27dd692a6041d8c00acfe338d212064bc0a7222f43",
   "wasm/quickjs-atom-patch.mjs": "5930f9f88a86ba67dd43630cd76d278ebbc2d07620d6517cdd37f3391ce8f650"
  },
  "outputs": {
-  "ooidget-core.js": "0b566cb457a1d63ca52db8569eb79cce587161b6fa37b535e7070191ae9b03e4",
-  "ooidget-core.wasm": "6bfd334b8ccc6cd1d45aa3580d9f76cb640993521c51d697fbd9e926cf2d003a"
+  "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
+  "ooidget-core.wasm": "1870ff2bc898efc6ad971563edada8829edd0e1d6c7b27a05be5f7c67232bf52"
  }
 }

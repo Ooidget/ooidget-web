@@ -1,8 +1,10 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; connect-src 'self' data:">
 <title>A shown window</title>
 <link rel="icon" href="data:,">
 <body>
+<button id="before">before</button>
 <div id="host"></div>
+<button id="after">after</button>
 <script type="module" src="app-page.js"></script>

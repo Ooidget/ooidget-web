@@ -416,6 +416,113 @@ test('a timer the page cannot hold that long is refused, not run at once', async
   assert.equal(ran, 0)
 })
 
+const MODULES = { components: { text: { module: `
+export const size = text => text.length
+export const echo = value => value
+export const fill = megabytes => { const all = []; for (let i = 0; i < megabytes; i++) all.push(new Uint8Array(1 << 20)); return all.length }
+export const hoard = () => { const all = []; for (;;) all.push(new Uint8Array(1 << 24)) }
+export const deeper = () => { const down = () => down() + 1; return down() }
+export const slow = milliseconds => { const until = Date.now() + milliseconds; while (Date.now() < until); return 'done' }
+export const spend = () => { let n = 0; for (let i = 0; i < 3e7; i++) n += i; return n > 0 }
+` } } }
+
+test('module calls: a result may be null, and a call that cannot be made answers undefined and why', async t => {
+  const app = await application(t)
+  assert.equal(app.call('text', 'size', 'abc'), undefined)
+  assert.match(app.lastError, /add them first/)
+  assert.equal(app.addModules('{'), false)
+  assert.equal(app.addModules([1]), false)
+  assert.match(app.lastError, /a bundle is a JSON object/)
+  assert.equal(app.addModules(JSON.stringify(MODULES)), true)
+  assert.equal(app.call('text', 'size', 'abc'), 3)
+  assert.equal(app.call('text', 'echo'), null)
+  for (const [argument, why] of [[() => {}, /a JSON value/], [1n, /BigInt/]]) {
+    assert.equal(app.call('text', 'echo', argument), undefined)
+    assert.match(app.lastError, why)
+  }
+  assert.equal(app.call('text', 'nothing'), undefined)
+  assert.match(app.lastError, /exports no function nothing/)
+  assert.equal(app.call('other', 'size'), undefined)
+  assert.match(app.lastError, /no module other/)
+  assert.equal(app.call(1, 'size'), undefined)
+  app.free()
+  assert.equal(app.call('text', 'size', 'abc'), undefined)
+  assert.equal(app.addModules(MODULES), false)
+})
+
+test("module calls: far more time and memory than an expression's, and running out of either harms nothing", async t => {
+  const app = await application(t)
+  const window = form(app)
+  app.addModules(MODULES)
+  // (a document of megabytes in and out, work past a component's budget, a second of time, memory past its 32 MB)
+  const text = 'a line of prose, é and \u{1F642}\n'.repeat(100000)
+  assert.equal(app.call('text', 'echo', text), text)
+  assert.equal(app.call('text', 'spend'), true)
+  assert.equal(app.call('text', 'slow', 1000), 'done')
+  assert.equal(app.call('text', 'fill', 200), 200)
+  assert.equal(app.call('text', 'fill', 600), undefined)
+  assert.match(app.lastError, /out of memory/)
+  for (let i = 0; i < 3; i++) {
+    assert.equal(app.call('text', 'hoard'), undefined)
+    assert.match(app.lastError, /out of memory: the text needs more than the 512 MB/)
+  }
+  assert.equal(app.call('text', 'deeper'), undefined)
+  assert.match(app.lastError, /call stack/)
+  assert.equal(app.call('text', 'size', 'still'), 5)
+  click(window, ADD)
+  assert.equal(window.state().count, 1)
+})
+
+test('without a page: no file dialog, snapshot or paragraph height, each saying why', async t => {
+  const app = await application(t)
+  const window = form(app)
+  window.onFileHover(() => {})
+  window.onFileDrop(() => {})
+  for (const dialog of [() => app.openFiles(), () => app.saveFile({ suggestedName: 'a.txt' })]) {
+    assert.equal(await dialog(), null)
+    assert.match(app.lastError, /a file dialog needs a page/)
+  }
+  const request = { bundle, root: 'form', width: 40, height: 30 }
+  assert.equal(await app.snapshot(request), null)
+  assert.match(app.lastError, /a snapshot needs a page/)
+  // (what is wrong with the request is said first, page or none)
+  const wrong = [
+    [{ root: 'nothing' }, /no component nothing/], [{ width: 0 }, /positive/], [{ scale: 0.001 }, /a pixel/], [{ state: 3 }, /state/],
+    [{ themes: 'dark' }, /themes/], [{ steps: 'Tab' }, /a list/], [{ steps: ['Delete'] }, /key 'Delete'/], [{ steps: [{ click: [1] }] }, /point/],
+    [{ steps: [3] }, /step/], [{ bundle: '{' }, /JSON/]
+  ]
+  for (const [given, why] of wrong) {
+    assert.equal(await app.snapshot({ ...request, ...given }), null)
+    assert.match(app.lastError, why)
+  }
+  assert.equal(await app.snapshot(), null)
+  assert.equal(window.paragraphHeight('a', 10, 100), 0)
+  assert.match(app.lastError, /needs a page/)
+  window.close()
+  assert.equal(await app.openFiles({ window }), null)
+  assert.match(app.lastError, /an open one/)
+  app.free()
+  assert.equal(await app.openFiles(), null)
+  assert.equal(await app.snapshot(request), null)
+  assert.match(app.lastError, /freed/)
+})
+
+test("a bundle's assets are drawn from the bundle, other names against the asset base", async () => {
+  const core = await createCore({ moduleUrl: new URL('../src/core/ooidget-core.js', import.meta.url).href, measure: false })
+  const painted = {
+    painters: { p: '(c, s) => { c.image([0, 0, 5, 5], "a"); c.image([5, 0, 5, 5], "b") }' },
+    size: [10, 10],
+    layers: [{ paint: 'p', box: [0, 0, 10, 10] }, { image: 'a', box: [0, 0, 5, 5] }, { image: 'b', box: [5, 0, 5, 5] }]
+  }
+  const widget = core.widget({ components: { page: { widget: painted } }, assets: { a: 'data:image/png;base64,AAAA' }, root: 'page' })
+  widget.page({ assetBase: 'pictures/' })
+  const { changes } = widget.frame(10, 10, { zoom: 1 })
+  assert.equal(changes.match(/href="data:image\/png;base64,AAAA"/g)?.length, 2, changes)
+  assert.equal(changes.match(/href="pictures\/b"/g)?.length, 2, changes)
+  widget.destroy()
+  assert.equal(await createApplication({ core, assetBase: 3 }), null)
+})
+
 test('every core waiting for a picture of a field is told when it lands, and one that asks later has it', async () => {
   let land
   const pictures = createFieldPictures(() => new Promise(resolve => { land = resolve }))
