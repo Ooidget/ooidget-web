@@ -278,6 +278,28 @@ test('text width: without a window, and a face added by name', async t => {
   assert.equal(form(app).textWidth('iiii', 20, 'mono'), 48)
 })
 
+test('a face added while a field is edited leaves the edit going on', async t => {
+  const app = await application(t)
+  const window = form(app)
+  click(window, FIELD)
+  window.type('!')
+  assert.equal(await app.addFont('mono', fs.readFileSync(path.join(spec, 'conformance', 'app', 'fonts', 'JetBrainsMono-Regular.ttf'))), true)
+  assert.equal(window.editing, true)
+  window.type('?')
+  window.keyDown('Enter')
+  assert.equal(window.state().name, 'Ada!?')
+})
+
+test('a face added leaves a selection as it was, before any frame is asked for', async t => {
+  const app = await application(t)
+  const window = app.openHeadless({ width: 300, height: 20, bundle, root: 'words' })
+  window.draw()
+  assert.equal(window.select({ anchor: { path: '', layer: 0, offset: 0 }, focus: { path: '', layer: 0, offset: 5 } }), true)
+  window.draw()
+  assert.equal(await app.addFont('mono', fs.readFileSync(path.join(spec, 'conformance', 'app', 'fonts', 'JetBrainsMono-Regular.ttf'))), true)
+  assert.equal(window.selection()?.text, 'hello')
+})
+
 test('arguments no operation can take are refused, never thrown', async t => {
   const app = await application(t)
   const window = form(app)

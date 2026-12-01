@@ -218,6 +218,7 @@ export class AppWindow {
   refont () {
     this.#widget.fresh()
     this.#surface.redraw()
+    this.#surface.prepare()   // (at once: input, and what the application asks, meet a tree laid out)
   }
 
   // the widget of a root, as its surface and this window call it: each call into the core counted, then settled (a shown
