@@ -1,5 +1,5 @@
 {
- "commit": "ffc25c7f65383c797273d8b3f29558755a6e7f37",
+ "commit": "20edda3bc1a06147c623b3ef3a4a14483ac34d66",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -8,22 +8,22 @@
   "BlackMultiply.h": "212913efdc6281b4041d13a056df1ae20e794b57ee139a06abb8af6f5fc48a0b",
   "Blend.h": "055f2f0cbaee228b1c79e96be3db2470b4f4c62911b3bfca3adb2519f8d58ec9",
   "Bundle.h": "0108c672a486e0bd71296a5fab0e5cc20a6611e336a4036d3c952d3e639a828d",
-  "CMakeLists.txt": "54d17893e46afc27b9344928f4055ba7451f7db7f4d6e909a88f8002ab8a4653",
+  "CMakeLists.txt": "8c69dea30c613ac70a5eec82f7a048210b1b542baf1b41d02741646318ca7637",
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
-  "Core.cpp": "59e7e0b035c1e59f643baf6351f55b78201d9ef950c0465476787ca1c51f87e2",
-  "Core.h": "cb00026d0e6075be8feb3d0fd32148be96faf5714b0720805b31ae9abe18e50c",
+  "Core.cpp": "b360cb9e17b20a1d97fb9f287b6fb8f2ee313b7edf6d64a175dbdadd2d60e22c",
+  "Core.h": "e1e22b395a55e3d21b3ccfc79a609bc4590ffcdedf49dcd0b9add910b0a88090",
   "CoreDetail.h": "25ff4ea3f0c6e7bc1d0b0bbb143e6edf6386a0494ce2cad9722d291c5c2cf4c6",
   "CorePhaseTrace.h": "940f5b1f0e0694e2d7c7fd3fa4523fb2508243305e414d89669d9d4c24ae51ac",
   "Corners.h": "7dc777a659e408bcf96c9ce74c0ac472c4c2a561cade44f6081e21296f1b5b3c",
-  "Decorate.cpp": "592cdc328a86ca5e7a958259858151cbaab153abd95ef574447f4189f279babd",
-  "Decorate.h": "780a9c4450c87fcd952c01ac6b9bf49fca09fab6039cf2c6bd3d6a141c91ac90",
+  "Decorate.cpp": "676772ee0577909e809b27c7843c7f660b5d7f3fc557883aabe980b26ea77962",
+  "Decorate.h": "3e5abb5f107a6a079b815f57606195ba0183724eb51ae9d789c3a089711d473a",
   "Dither.h": "96e1fe2b9390b9a212907920eaf88891aceba872d806f09daa1ec1cd34b152c8",
   "DitherTile.h": "e2534d185b96e726dd87edd51f1521e20c602727b18eac877836d3cc1cec2dd7",
   "DrawList.h": "1d48186acec3fba176659014fc0d2eb641533cc4d88943d4d4e304d891982d87",
-  "EditWrap.cpp": "742ca0d08eec3790855a7b356f0ce920c8948df66ec419e72ad6fa2c532da886",
-  "EditWrap.h": "3af5865744e4dfec7b400e5351db2c05bdc7701706bfa23744823792b72f17c6",
+  "EditWrap.cpp": "1beb0760cb20e73c39fb9ccf9e59c00e0389a7eb2fc0306004939fd496a0e6c4",
+  "EditWrap.h": "8de3164e42df19eb64c29eb81590a0405d77872cf161a74c2314cf69b858e741",
   "Embed.h": "59ac9307b01ab2da5186c3ccb527ccbb340637eb92c67fdb169f6e885247aef1",
   "ExprTokens.h": "ee4050228ba211d03b383e273513e206e67bed88b31c61ba1214b84a3095b56a",
   "ExtensionSpelling.h": "582fddfb7aae06144aaee9862935a9caeb876dc4eb9904663594cf848ef5abc9",
@@ -59,7 +59,7 @@
   "SvgWrite.cpp": "8989a74000a945d2fa33fefd63882ff256a611712102fe1df0e09bc8f416c428",
   "SvgWrite.h": "8536dd6a852539277f7fd21815ab8e7e21e7e58badcf2df850b21d21fc5f1492",
   "TextDefaults.h": "39c9243bdd6ff807ba1a8cb1a6e9ccb1f9d9f0d43d8add7d4a11881b65a25c84",
-  "TextLayout.cpp": "4bfdfd4a660a4bc98a048f0bfd94ea903ee0aa62718377b005522539269b3ac1",
+  "TextLayout.cpp": "5bf582275aa494a375a817c69fa3b3cf808936a456a3c97b32869f9ce3056ccb",
   "TextLayout.h": "d532530ac903effe5dcf928eaf21ff0faf5f5fad151ce7ffe31b99da55ac0636",
   "TokenResolve.h": "887f228c5654e4ab67f9b203c2f4fdb95697b8c81c105adf6c714ca2c15dc1b6",
   "Trace.h": "525a7665821f7bc9750515808d11e6d8630b92af046485a686fbc6f460e1988c",
@@ -77,6 +77,6 @@
  },
  "outputs": {
   "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
-  "ooidget-core.wasm": "178c67cc3dfe40c680dbf8d646d57b1df2751e07bb0bf86c9cc48f6e33866a4a"
+  "ooidget-core.wasm": "963ed9b7095f6530028efbb9fc626659c78119eb4b517ba863f0f2c09cc0d444"
  }
 }
