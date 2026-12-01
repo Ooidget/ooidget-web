@@ -1,5 +1,5 @@
 {
- "commit": "13c3093afe8334b9e6b766e0987e315f8c7d2a55",
+ "commit": "ffc25c7f65383c797273d8b3f29558755a6e7f37",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -12,8 +12,8 @@
   "ComponentResolve.h": "8b79345bbbcbdf8472156fad15afb407049026227ff24ddac9a33ec94856df9e",
   "ContextMenu.cpp": "0fb29e1dec355101ea4d4cfdecb6226dd42dd7ccfbf5c1d878163d66663fbacb",
   "ContextMenu.h": "81b83904d01d26ffd84563af4fff48531d9cafbf7db7aadd8184cbc5d4346199",
-  "Core.cpp": "e09c91a2642738ed0a89f95161a2dafddb0726b10069b7f2289475233b749170",
-  "Core.h": "075ad247bda3b79190f9b05309c89e2a05d94dc8cadaed07a98ba0c145b13d12",
+  "Core.cpp": "59e7e0b035c1e59f643baf6351f55b78201d9ef950c0465476787ca1c51f87e2",
+  "Core.h": "cb00026d0e6075be8feb3d0fd32148be96faf5714b0720805b31ae9abe18e50c",
   "CoreDetail.h": "25ff4ea3f0c6e7bc1d0b0bbb143e6edf6386a0494ce2cad9722d291c5c2cf4c6",
   "CorePhaseTrace.h": "940f5b1f0e0694e2d7c7fd3fa4523fb2508243305e414d89669d9d4c24ae51ac",
   "Corners.h": "7dc777a659e408bcf96c9ce74c0ac472c4c2a561cade44f6081e21296f1b5b3c",
@@ -54,7 +54,7 @@
   "SlotPlaceholder.h": "6c1811ab020db0db42f9a35700f8add1cae4a3344acce63cb7220ed94b371681",
   "Snap.h": "f2b89b90878a8ef70ec7cea27a697866ea17ea40938af3826fc16bb9b290de1c",
   "SvgSubset.h": "69b325a95186b5a88647a490cfdc4ad46009c7c76263e6606df04e793840a51d",
-  "SvgTexts.h": "f621ea2b56ee5ed1ccc66b27ecc239d2360ad3d65dcdea0e5a5bffdedc5484ce",
+  "SvgTexts.h": "0a9b76abc9d305b4ac5849bdc96eefa675371a00f22522d06dc7ac0bad525a3b",
   "SvgUses.h": "d3b9035ab01887f4ffadbc9b9c865c91fc6105aed2811027100ac8d8f3648357",
   "SvgWrite.cpp": "8989a74000a945d2fa33fefd63882ff256a611712102fe1df0e09bc8f416c428",
   "SvgWrite.h": "8536dd6a852539277f7fd21815ab8e7e21e7e58badcf2df850b21d21fc5f1492",
@@ -65,8 +65,8 @@
   "Trace.h": "525a7665821f7bc9750515808d11e6d8630b92af046485a686fbc6f460e1988c",
   "Utf8Input.h": "e1b8b266dca5affe9ada707d57964890a49064962e547bf9f006cca785a5c7a4",
   "Values.h": "889f24359c6521e209e2bf1320d6d1294c47523683d2caf95a76216288a699d1",
-  "WidgetScript.cpp": "3b83250924c712ed8fac4aa2463d7726315220faa26b29541d9394bf7cc56d14",
-  "WidgetScript.h": "c48c534de90b2bb62478b1c51890844cc0522a9bdce44a3365ffaa1e1b5efd4b",
+  "WidgetScript.cpp": "dfab1a393e0a920f26ae02328d83fb0c55f97868d47cd697c3d68574cb03fadf",
+  "WidgetScript.h": "574f8c1d618b4e98662234eaf5e65671203b5b223304e584b4b98ee319305cee",
   "plugin/Plugins.cpp": "78271b71e91904b9537c9d801d5049f62ac6a62aafafbce13864ab36b7e595b0",
   "plugin/Plugins.h": "dd5ca220fc9f3889643edebe804df334aa12980d2adea99ca906aa5d438eb895",
   "plugin/ooidget_plugin.h": "67906f4464d1c0b7ff284b4ee0f01815110fc7722007ab74369ef9c038b8fa49",
@@ -77,6 +77,6 @@
  },
  "outputs": {
   "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
-  "ooidget-core.wasm": "7b2b9babc2c7bdb46990ab01684aed99141eba77b047e3509fa294225240fd63"
+  "ooidget-core.wasm": "178c67cc3dfe40c680dbf8d646d57b1df2751e07bb0bf86c9cc48f6e33866a4a"
  }
 }
