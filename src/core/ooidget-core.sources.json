@@ -1,5 +1,5 @@
 {
- "commit": "f8191a4ae39fe9f7d7bf5a0cb054e3cad068fb0c",
+ "commit": "e9147a1a5eb322813e7da12ae33522477153d380",
  "inputs": {
   "Arrange.cpp": "5339bdaae6f015062656431d9094bede8ee3223edb166c4b2bee0c838c67a63f",
   "Backdrop.h": "6be884b0bb357a88496a7d4dafa8d5600003055e1e0c42f5f9233e699656701a",
@@ -59,7 +59,7 @@
   "SvgWrite.cpp": "ffaea94db09565b6acacca4abae690d8fb6bd0ace526f9a09b3477718bca6844",
   "SvgWrite.h": "8536dd6a852539277f7fd21815ab8e7e21e7e58badcf2df850b21d21fc5f1492",
   "TextDefaults.h": "39c9243bdd6ff807ba1a8cb1a6e9ccb1f9d9f0d43d8add7d4a11881b65a25c84",
-  "TextLayout.cpp": "5bf582275aa494a375a817c69fa3b3cf808936a456a3c97b32869f9ce3056ccb",
+  "TextLayout.cpp": "83f83a10108f36d4ec2444a8930971bb00e896b50bd917c594d009654097636e",
   "TextLayout.h": "d532530ac903effe5dcf928eaf21ff0faf5f5fad151ce7ffe31b99da55ac0636",
   "TokenResolve.h": "887f228c5654e4ab67f9b203c2f4fdb95697b8c81c105adf6c714ca2c15dc1b6",
   "Trace.h": "525a7665821f7bc9750515808d11e6d8630b92af046485a686fbc6f460e1988c",
@@ -77,6 +77,6 @@
  },
  "outputs": {
   "ooidget-core.js": "6d203638b4be74898b1a14fe9a3fb7b7c1d006283afd6a75e671467bdfdd17f0",
-  "ooidget-core.wasm": "ec9fb73e574b8b9b344225e7e3f4c70535db209eca029af80ea876e63df8bd44"
+  "ooidget-core.wasm": "b550b489d23504de8cf36e4b5e978b050d6646109deb1312e11b1964d6966eb8"
  }
 }
