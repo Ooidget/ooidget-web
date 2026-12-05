@@ -1,8 +1,8 @@
 # @ooidget/web
 
 The Ooidget web runtime: Ooidget components ([the specification](https://ooidget.org/spec)) drawn as SVG in the
-browser, from plain JavaScript modules, with nothing to build. Licence: AGPL-3.0 or the Ooidget Commercial Licence
-([LICENSE.md](LICENSE.md)).
+browser, from plain JavaScript modules, with nothing to build. Licence: MIT
+([LICENSE](LICENSE); third-party: [THIRD-PARTY.md](THIRD-PARTY.md)).
 
 ```js
 import { mountWidget } from "@ooidget/web";

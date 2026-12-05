@@ -19,12 +19,12 @@
   },
   "files": [
     "src",
-    "LICENSE.md",
-    "LICENSE-AGPL",
-    "COMMERCIAL-LICENSE.md",
+    "THIRD-PARTY.md",
+    "REUSE.toml",
+    "LICENSES",
     "examples"
   ],
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ooidget/ooidget-web.git"
