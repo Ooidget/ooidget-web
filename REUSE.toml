@@ -2,12 +2,12 @@
 # When several annotations match a file, the last one is the one that counts.
 version = 1
 SPDX-PackageName = "@ooidget/web"
-SPDX-PackageSupplier = "da-z"
+SPDX-PackageSupplier = "Ooidget Contributors"
 
 [[annotations]]
 path = "**"
 precedence = "closest"
-SPDX-FileCopyrightText = "2026 da-z"
+SPDX-FileCopyrightText = "2026 Ooidget Contributors"
 SPDX-License-Identifier = "MIT"
 
 # mit.py: annotations
@@ -16,5 +16,5 @@ SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = ["src/core/ooidget-core.wasm", "src/core/ooidget-core.js"]
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 da-z", "2017-2026 Fabrice Bellard", "2017-2024 Charlie Gordon", "2023-2026 the quickjs-ng contributors", "2013-2022 Niels Lohmann", "the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt)", "2010-2026 the Emscripten authors"]
+SPDX-FileCopyrightText = ["2026 Ooidget Contributors", "2017-2026 Fabrice Bellard", "2017-2024 Charlie Gordon", "2023-2026 the quickjs-ng contributors", "2013-2022 Niels Lohmann", "the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt)", "2010-2026 the Emscripten authors"]
 SPDX-License-Identifier = "MIT AND MIT-Modern-Variant"
