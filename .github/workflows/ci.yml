@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # the siblings sit beside the repository, as the tests expect
+      - uses: actions/checkout@v4
+        with:
+          path: ooidget-web
+      - uses: actions/checkout@v4
+        with:
+          repository: Ooidget/ooidget-core
+          path: ooidget-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Ooidget/ooidget-spec
+          path: ooidget-spec
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: ooidget-web
+      - run: npm run format:check
+        working-directory: ooidget-web
+      - run: npm test
+        working-directory: ooidget-web
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fsfe/reuse-action@v5

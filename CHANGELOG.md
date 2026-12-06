@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `npm test` script, `engines` (Node.js 20 or later), Prettier configuration, `.editorconfig`.
+- `src/core/SOURCE.json`: the core commit and toolchain the WebAssembly was built from.
+- Contributing guide, security policy, issue and pull request templates, continuous integration.
+- Licence texts for Apache-2.0, the LLVM exception and NCSA, declared in `REUSE.toml` for the WebAssembly modules.
+
+### Removed
+
+- The `./raster` export and `src/raster.js`, `src/raster-shaders.js`: they loaded a `raster.wasm` that was never shipped.
+- The Twist example.
+
+## [0.1.0]
+
+First public version: `mountWidget`, the `<oo-widget>` element, the application host (`@ooidget/web/app`), and the
+core as WebAssembly in `src/core/`.
