@@ -1,0 +1,13 @@
+{
+  "core": {
+    "repository": "https://github.com/Ooidget/ooidget-core",
+    "commit": "e9147a1a5eb322813e7da12ae33522477153d380",
+    "note": "as recorded in ooidget-core.sources.json; this hash predates a rewrite of the public history and is not in it. The public commit with the same subject (a given break after a soft hyphen ends its line at a hyphen) is 737d8bd, which is not byte-identical to the recorded inputs."
+  },
+  "build": {
+    "variant": "os-lto",
+    "command": "node wasm/build.mjs, in the core's checkout",
+    "emsdk": "unknown",
+    "emsdkNote": "not recorded when the module was built and not readable from the binary; fields.wasm and composite.wasm are prebuilt and their build is unknown too"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+package-lock.json
+LICENSES/
+THIRD-PARTY.md
+# first-party sources keep their own compact style; not reformatted wholesale
+src/
+tests/
+tools/

@@ -14,8 +14,15 @@
     "./element": {
       "types": "./src/element.d.ts",
       "default": "./src/element.js"
-    },
-    "./raster": "./src/raster.js"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "files": [
     "src",
@@ -29,5 +36,8 @@
     "type": "git",
     "url": "git+https://github.com/Ooidget/ooidget-web.git"
   },
-  "homepage": "https://ooidget.org"
+  "homepage": "https://ooidget.org",
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
 }
