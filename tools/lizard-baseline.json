@@ -1,0 +1,54 @@
+{
+  "maxCcn": 15,
+  "maxLength": 150,
+  "offenders": {
+    "src/core/interface.mjs::runTest": {
+      "ccn": 24,
+      "length": 25
+    },
+    "src/core/interface.mjs::schemaErrors": {
+      "ccn": 43,
+      "length": 40
+    },
+    "src/core/render-svg.mjs::draw": {
+      "ccn": 18,
+      "length": 21
+    },
+    "src/core/render-svg.mjs::mount": {
+      "ccn": 32,
+      "length": 150
+    },
+    "src/core/render-svg.mjs::show": {
+      "ccn": 16,
+      "length": 27
+    },
+    "src/core/render-svg.mjs::sync": {
+      "ccn": 19,
+      "length": 28
+    },
+    "src/core/safe-markup.mjs::safeAttribute": {
+      "ccn": 18,
+      "length": 12
+    },
+    "src/layers.js::createLayers": {
+      "ccn": 19,
+      "length": 298
+    },
+    "src/layers.js::detailFrame": {
+      "ccn": 24,
+      "length": 40
+    },
+    "src/layers.js::moveBodies": {
+      "ccn": 23,
+      "length": 15
+    },
+    "src/trace.js::createTracer": {
+      "ccn": 12,
+      "length": 246
+    },
+    "src/trace.js::setInstances": {
+      "ccn": 17,
+      "length": 20
+    }
+  }
+}

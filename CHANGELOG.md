@@ -5,11 +5,16 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `src/core/ooidget-core.wasm` rebuilt from ooidget-core 1a7c08b with Emscripten 7.0.1 (the core's `EMSCRIPTEN_VERSION`), and `SOURCE.json` records both.
+
 ### Added
 
 - `npm test` script, `engines` (Node.js 20 or later), Prettier configuration, `.editorconfig`.
 - `src/core/SOURCE.json`: the core commit and toolchain the WebAssembly was built from.
 - Contributing guide, security policy, issue and pull request templates, continuous integration.
+- `tools/lizard-ratchet.mjs`, `tools/lizard-baseline.json` and a CI step: functions over CCN 15 or 150 lines may not grow or appear.
 - Licence texts for Apache-2.0, the LLVM exception and NCSA, declared in `REUSE.toml` for the WebAssembly modules.
 
 ### Removed

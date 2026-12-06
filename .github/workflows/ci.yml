@@ -28,6 +28,9 @@ jobs:
         working-directory: ooidget-web
       - run: npm run format:check
         working-directory: ooidget-web
+      - run: pip install lizard==1.26.1
+      - run: node tools/lizard-ratchet.mjs
+        working-directory: ooidget-web
       - run: npm test
         working-directory: ooidget-web
   reuse:
