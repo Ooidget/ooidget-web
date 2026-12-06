@@ -15,7 +15,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 ### Removed
 
 - The `./raster` export and `src/raster.js`, `src/raster-shaders.js`: they loaded a `raster.wasm` that was never shipped.
-- The Twist example.
+- The example for one further framework (a ref-based wrapper).
 
 ## [0.1.0]
 
