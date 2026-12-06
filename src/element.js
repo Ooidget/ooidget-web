@@ -1,4 +1,4 @@
-// <oo-widget>: an Ooidget as a standard custom element, so plain HTML, React, Solid, Vue, Svelte, Angular and Twist
+// <oo-widget>: an Ooidget as a standard custom element, so plain HTML, React, Solid, Vue, Svelte and Angular
 // all use it as they use any element. Data in through properties (and attributes for the simple cases), data out
 // through DOM events. Nothing framework-specific lives here: the custom-elements contract is the integration.
 //

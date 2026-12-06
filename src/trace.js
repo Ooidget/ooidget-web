@@ -1,11 +1,11 @@
-// The baker's GPU path tracer in the browser (WebGPU): the native tracer's own shader (LatheTrace.comp's WEB build,
-// translated to WGSL - trace-shaders.js), so a scene traced here is traced as the baker traces it. Its scene comes from the baker as
+// The offline renderer's GPU path tracer in the browser (WebGPU): the native tracer's own shader (LatheTrace.comp's WEB build,
+// translated to WGSL - trace-shaders.js), so a scene traced here is traced as the offline renderer traces it. Its scene comes from the offline renderer as
 // the shader receives it (a dump: parameters, lights, triangles, BVH, materials); meshes may be added as instances - each its
 // own subtree of the BVH, moved and turned about z - and moved at any time.
 //
 // Progressive: a sample a pass into each pixel's running sum. Moving an instance starts over only where it was and where it
 // is now (its picture, and round it for its shadow); the rest keeps its samples. A backdrop - the scene traced before, by
-// The baker, without its instances - seeds every pixel while the view is the one it was traced from: then only where instances
+// The offline renderer, without its instances - seeds every pixel while the view is the one it was traced from: then only where instances
 // stand is traced here.
 //
 //   const t = await createTracer(canvas, { scene, meshes, camera, backdrop, samples })   // (null: no WebGPU)
@@ -13,7 +13,7 @@
 //   t.resize()  t.setView({ cx, cy, scale })  t.ray(x, y)  t.project(p)  await t.colourAt(x, y)  t.onConverged = f  t.destroy()
 // opts.film: { width, height } - the picture traced, fixed; the canvas a view of it (setView: zoomed, moved - only shown)
 //
-// scene: { params, lights, tris, nodes, mats, tex } - ArrayBuffers, as the baker writes them (OOIDGET_UI_GPU_DUMP)
+// scene: { params, lights, tris, nodes, mats, tex } - ArrayBuffers, as the offline renderer writes them (OOIDGET_UI_GPU_DUMP)
 // meshes: { name: { positions, normals (Float32Array xyz), indices (Uint32Array) } }   (the scene's units, z up)
 // camera: { target, tilt, yaw (degrees), distance, tanHalf (the tangent of half the view across), aperture, focus }
 // backdrop: { rgb: Float32Array (linear, 3 a pixel), size, camera, instances (the ones traced into it) }
@@ -74,7 +74,7 @@ const SEEDFROM = /* wgsl */ `
 }
 `
 
-// ---- a mesh's BVH, built as the baker builds it (TriBvh: split at the middle of the widest axis of centres, else at the
+// ---- a mesh's BVH, built as the offline renderer builds it (TriBvh: split at the middle of the widest axis of centres, else at the
 //      median; four triangles a leaf; a node, its left half next, then its right) - its triangles packed as the shader's
 function packMesh (m, triBase, nodeBase, tris, nodes) {
   const n = m.indices.length / 3, P = m.positions, N = m.normals, I = m.indices
@@ -169,7 +169,7 @@ export async function createTracer (canvas, opts) {
   let W = 0, H = 0, sums = null, px = null, bindT = null, bindD = null, bindB = null, bindS = null
   let camera = { ...opts.camera }, instances = [], area = null, done = 0, dirty = [], probes = [], raf = 0, alive = true, perFrame = 1, onConverged = null
   const exposure = params[26]
-  function frameOf (c) {   // (as the baker's camera: forward from tilt and yaw, right level, up)
+  function frameOf (c) {   // (as the offline renderer's camera: forward from tilt and yaw, right level, up)
     const t = c.tilt * Math.PI / 180, y = c.yaw * Math.PI / 180
     const f = [Math.sin(t) * Math.sin(y), -Math.sin(t) * Math.cos(y), -Math.cos(t)], r = [Math.cos(y), Math.sin(y), 0]
     let u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]]

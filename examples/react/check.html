@@ -2,31 +2,46 @@
 <!-- React 19 from a CDN, no build: checks that it hands <oo-widget> its bundle and state as properties and hears its
      events. Serve the repository's folder and open /examples/react/check.html. -->
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Ooidget in React 19</title>
-<style>body { margin: 0; padding: 32px; background: #121519; color: #e9eef3; font: 14px system-ui, sans-serif; }</style>
-</head>
-<body>
-<div id="app"></div>
-<script type="module">
-  import React, { useState } from "https://esm.sh/react@19.1.0";
-  import { createRoot } from "https://esm.sh/react-dom@19.1.0/client";
-  import htm from "https://esm.sh/htm@3.1.1";
-  import { define } from "../../src/element.js";
+  <head>
+    <meta charset="utf-8" />
+    <title>Ooidget in React 19</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #121519;
+        color: #e9eef3;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import React, { useState } from 'https://esm.sh/react@19.1.0'
+      import { createRoot } from 'https://esm.sh/react-dom@19.1.0/client'
+      import htm from 'https://esm.sh/htm@3.1.1'
+      import { define } from '../../src/element.js'
 
-  define();
-  const html = htm.bind(React.createElement);
-  const bundle = await (await fetch("../toggle.bundle.json")).json();
+      define()
+      const html = htm.bind(React.createElement)
+      const bundle = await (await fetch('../toggle.bundle.json')).json()
 
-  function App() {
-    const [on, setOn] = useState(false);
-    return html`
-      <oo-widget bundle=${bundle} name="toggle" scale="2" state=${{ label: "React", on }} onchange=${(e) => setOn(e.detail.on)} />
-      <p id="seen">React sees: ${on ? "on" : "off"}</p>
-      <button type="button" onClick=${() => setOn(false)}>Turn off from React</button>`;
-  }
-  createRoot(document.getElementById("app")).render(html`<${App} />`);
-</script>
-</body>
+      function App() {
+        const [on, setOn] = useState(false)
+        return html` <oo-widget
+            bundle=${bundle}
+            name="toggle"
+            scale="2"
+            state=${{ label: 'React', on }}
+            onchange=${(e) => setOn(e.detail.on)}
+          />
+          <p id="seen">React sees: ${on ? 'on' : 'off'}</p>
+          <button type="button" onClick=${() => setOn(false)}>Turn off from React</button>`
+      }
+      createRoot(document.getElementById('app')).render(html`<${App} />`)
+    </script>
+  </body>
 </html>

@@ -1,14 +1,14 @@
 // <oo-widget> in Angular. CUSTOM_ELEMENTS_SCHEMA lets the template use an element Angular does not compile;
 // [bundle] and [state] bind properties, (change) and (command) listen to the element's events.
 
-import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, Input, Output } from "@angular/core";
-import { define, type OoCommand } from "@ooidget/web/element";
-import bundle from "../toggle.bundle.json";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, Input, Output } from '@angular/core'
+import { define, type OoCommand } from '@ooidget/web/element'
+import bundle from '../toggle.bundle.json'
 
-define();
+define()
 
 @Component({
-  selector: "app-toggle",
+  selector: 'app-toggle',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
@@ -23,9 +23,9 @@ define();
   `,
 })
 export class ToggleComponent {
-  readonly bundle = bundle;
-  @Input() label = "Loop";
-  @Input() on = false;
-  @Output() toggled = new EventEmitter<boolean>();
-  @Output() command = new EventEmitter<OoCommand>();
+  readonly bundle = bundle
+  @Input() label = 'Loop'
+  @Input() on = false
+  @Output() toggled = new EventEmitter<boolean>()
+  @Output() command = new EventEmitter<OoCommand>()
 }

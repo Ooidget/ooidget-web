@@ -6,13 +6,13 @@
   `.prop` sets a property rather than an attribute; `@change` listens to the element's event.
 -->
 <script setup>
-import { define } from "@ooidget/web/element";
-import bundle from "../toggle.bundle.json";
+import { define } from '@ooidget/web/element'
+import bundle from '../toggle.bundle.json'
 
-define();
+define()
 
-const props = defineProps({ label: String, on: Boolean });
-const emit = defineEmits(["toggle", "command"]);
+const props = defineProps({ label: String, on: Boolean })
+const emit = defineEmits(['toggle', 'command'])
 </script>
 
 <template>

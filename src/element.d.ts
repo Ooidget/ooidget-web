@@ -43,7 +43,7 @@ declare global {
   interface HTMLElementTagNameMap {
     "oo-widget": OoWidget;
   }
-  // React 19 and Twist
+  // React 19
   namespace React.JSX {
     interface IntrinsicElements {
       "oo-widget": OoWidgetAttributes & { ref?: unknown; bundle?: OoBundle; state?: Record<string, unknown>; class?: string; className?: string; style?: unknown };

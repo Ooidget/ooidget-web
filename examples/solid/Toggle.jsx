@@ -1,10 +1,10 @@
 // <oo-widget> in Solid. `prop:` sets a property rather than an attribute, and `on:` listens to an event by its
 // exact name.
 
-import { define } from "@ooidget/web/element";
-import bundle from "../toggle.bundle.json";
+import { define } from '@ooidget/web/element'
+import bundle from '../toggle.bundle.json'
 
-define();
+define()
 
 export function Toggle(props) {
   return (
@@ -16,7 +16,7 @@ export function Toggle(props) {
       on:change={(e) => props.onToggle?.(e.detail.on)}
       on:command={(e) => props.onCommand?.(e.detail)}
     />
-  );
+  )
 }
 
 // (TypeScript: declare the element for Solid's JSX)

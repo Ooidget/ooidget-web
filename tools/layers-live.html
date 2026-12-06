@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Layers: live shadows</title><canvas id="c" width="64" height="64"></canvas><pre id="out">running</pre>
 <script type="module">
-// layers.js's live shadows on the GPU against the baker's C++ (the same WebAssembly, sw_evaluate) - a set baked with --live (?dir=)
+// layers.js's live shadows on the GPU against the offline renderer's C++ (the same WebAssembly, sw_evaluate) - a set baked with --live (?dir=)
 import { createLayers, loadComposite } from '../src/layers.js'
 import { decodeQoi } from '../src/qoi.js'
 window.liveResult = null
@@ -17,7 +17,7 @@ try {
     camera, exposure: S.exposure, live
   })
   if (!L) throw Error('no WebGPU')
-  // (the baker's C++ on the same inputs: its own context, each mesh appended in the same order)
+  // (the offline renderer's C++ on the same inputs: its own context, each mesh appended in the same order)
   const ref = await loadComposite(), x = ref.exports
   const put = (bytes) => { const p = x.cw_alloc(bytes.length); new Uint8Array(x.memory.buffer).set(bytes, p); return p }
   const ctx = x.sw_create(put(live.archive), live.archive.length), roots = {}

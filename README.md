@@ -1,14 +1,57 @@
 # @ooidget/web
 
+## What it is
+
 The Ooidget web runtime: Ooidget components ([the specification](https://ooidget.org/spec)) drawn as SVG in the
-browser, from plain JavaScript modules, with nothing to build. Licence: MIT
-([LICENSE](LICENSE); third-party: [THIRD-PARTY.md](THIRD-PARTY.md)).
+browser, from plain JavaScript modules, with nothing to build. The behaviour (documents, state, expressions, layout,
+input, motion) is the Ooidget core compiled to WebAssembly; the page draws what the core says with the browser's own
+SVG and text.
+
+## Where it fits
+
+This is the browser runtime of the Ooidget stack: [ooidget-core](https://github.com/Ooidget/ooidget-core) compiled
+to WebAssembly, run here, against the conformance suite of [ooidget-spec](https://github.com/Ooidget/ooidget-spec).
+The repositories, their build order and the legacy names are in
+[ARCHITECTURE.md](https://github.com/Ooidget/ooidget-spec/blob/main/ARCHITECTURE.md).
+
+## Requirements
+
+- A browser with WebAssembly and ES modules; WebGPU for procedural fields.
+- Node.js 20 or later to run the tests (the package itself has no runtime dependencies).
+
+## Install
+
+The package is not published on npm. Clone it, or install from GitHub:
+
+```sh
+git clone https://github.com/Ooidget/ooidget-web
+npm i github:Ooidget/ooidget-web
+```
+
+and import `@ooidget/web` as below (or the files of `src/` by path).
+
+## Prebuilt files
+
+Nothing here needs building to use it, and some files are shipped prebuilt, not generated from anything in this
+repository. Their generator is not public, so they cannot be reproduced from this repository; edit them by hand
+only to fix a bug, and expect a replacement to overwrite the change:
+
+- `src/composite.wasm`, `src/fields.wasm`: WebAssembly modules (compositing and procedural fields).
+- `src/trace-shaders.js`: WGSL shaders generated from an offline renderer's sources.
+- `src/layers.js`, `src/trace.js`, `src/qoi.js`: the browser side of that renderer's layered pictures and GPU
+  path tracer (compositing, tracing, QOI decoding); they depend on the modules and shaders above.
+
+`src/core/` is copied from [ooidget-core](https://github.com/Ooidget/ooidget-core) and its WebAssembly build by
+`node tools/sync-core.mjs`; [`src/core/SOURCE.json`](src/core/SOURCE.json) records which core commit and toolchain it
+came from (the Emscripten version is `unknown`: it was not recorded).
+
+## Usage
 
 ```js
-import { mountWidget } from "@ooidget/web";
-const bundle = await (await fetch("./knob.json")).json();
-const w = mountWidget(document.getElementById("knob"), bundle, "knob", { scale: 2, onChange: (s) => console.log(s) });
-w.setState({ volume: 0.5 });
+import { mountWidget } from '@ooidget/web'
+const bundle = await (await fetch('./knob.json')).json()
+const w = mountWidget(document.getElementById('knob'), bundle, 'knob', { scale: 2, onChange: (s) => console.log(s) })
+w.setState({ volume: 0.5 })
 ```
 
 Options: `state`, `scale`, `fit`, `onChange(state)`, `onCommand({ method, params, from })`, `onMenu`, `tokens`, `themes`,
@@ -35,13 +78,20 @@ interface shows its screens in a page. A window shows one root component of a bu
 headless, with no DOM at all (node, tests).
 
 ```js
-import { createApplication } from "@ooidget/web/app";
-const app = await createApplication(); // { core, uiFont, clipboard, matchMedia, assetBase }, all optional
-const window = app.open({ element: document.getElementById("main"), title: "Notes", width: 640, height: 480, bundle, root: "notes" });
-if (!window) throw new Error(app.lastError);
-window.onCommand((method, params, from) => method === "open" && window.setRoot("note", { id: params.id }));
-window.onChange((patch) => console.log("typed", patch));
-window.setState({ title: "Today" });
+import { createApplication } from '@ooidget/web/app'
+const app = await createApplication() // { core, uiFont, clipboard, matchMedia, assetBase }, all optional
+const window = app.open({
+  element: document.getElementById('main'),
+  title: 'Notes',
+  width: 640,
+  height: 480,
+  bundle,
+  root: 'notes',
+})
+if (!window) throw new Error(app.lastError)
+window.onCommand((method, params, from) => method === 'open' && window.setRoot('note', { id: params.id }))
+window.onChange((patch) => console.log('typed', patch))
+window.setState({ title: 'Today' })
 ```
 
 - **No operation throws**: one that fails does nothing, answers `false` (or `null`) and says why in `app.lastError`.
@@ -71,11 +121,11 @@ A page has no paths. A chosen or dropped file is `{ name, folder: false, bytes()
 its path within it (`"sub/a.txt"`).
 
 ```js
-const [file] = (await app.openFiles({ filters: [{ label: "Text", extensions: ["txt", "md"] }] })) ?? [];
-if (file) console.log(file.name, await file.bytes());
-const [target] = (await app.saveFile({ suggestedName: "notes.txt" })) ?? [];
-await target?.write(new TextEncoder().encode("..."));
-window.onFileDrop((files) => console.log(files.map((f) => f.name)));
+const [file] = (await app.openFiles({ filters: [{ label: 'Text', extensions: ['txt', 'md'] }] })) ?? []
+if (file) console.log(file.name, await file.bytes())
+const [target] = (await app.saveFile({ suggestedName: 'notes.txt' })) ?? []
+await target?.write(new TextEncoder().encode('...'))
+window.onFileDrop((files) => console.log(files.map((f) => f.name)))
 ```
 
 - Both answer a promise: of the files, of `[]` when cancelled, of `null` when there can be no dialog (the reason in
@@ -123,6 +173,10 @@ with WebGPU. Nothing is evaluated by the page: a strict Content-Security-Policy 
 
 ## Tests
 
+`npm test` runs `node --test tests/*.test.mjs`. The conformance test needs [ooidget-core](https://github.com/Ooidget/ooidget-core)
+and [ooidget-spec](https://github.com/Ooidget/ooidget-spec) checked out beside this repository (or `OOIDGET_CORE`,
+`OOIDGET_SPEC`); it also fails when `src/core/` is not the build recorded against that core checkout.
+
 - `node --test tests/conformance.test.mjs`: the specification's conformance suite (`../ooidget-spec/conformance`,
   `OOIDGET_SPEC`) on `src/core/`, run by the core's runner (`wasm/tests/scenes.mjs` in `../ooidget-core`,
   `OOIDGET_CORE`): the cases the page's API can ask and answer (scenes, draw lists, tokens, flex layouts); the rest
@@ -133,3 +187,20 @@ with WebGPU. Nothing is evaluated by the page: a strict Content-Security-Policy 
 - `CHROME=<program> node --test tests/app-page.test.mjs`: shown windows in headless Chrome - input and composition,
   images, snapshots, file dialogs (the pickers stood in for; a file input and a download), drops -, with the page-test
   helpers of `../ooidget-core`; skipped without `CHROME`. `OOIDGET_APP_SHOTS=<folder>` keeps its pictures.
+
+## Format and complexity
+
+`npm run format:check` (Prettier, `.prettierrc`) checks the documentation, examples and configuration; the sources in
+`src/`, `tests/` and `tools/` keep their own compact style and are not reformatted by it. No complexity limit is
+checked for the JavaScript here yet.
+
+## Docs index
+
+- [examples/README.md](examples/README.md): the `<oo-widget>` element in plain HTML and in React, Solid, Vue, Svelte and Angular.
+- [src/app.d.ts](src/app.d.ts), [src/element.d.ts](src/element.d.ts): the types.
+- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
+- [Architecture](https://github.com/Ooidget/ooidget-spec/blob/main/ARCHITECTURE.md) and [the specification](https://ooidget.org/spec).
+
+## Licence
+
+MIT ([LICENSE](LICENSE)). Third-party material and its licences: [THIRD-PARTY.md](THIRD-PARTY.md), `LICENSES/`.

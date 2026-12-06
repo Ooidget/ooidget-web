@@ -1,6 +1,6 @@
 // Procedural fields on the web (the Ooidget Component Format's "Procedural fields"): a field description - gradient noise, its
 // sums, cellular noise, operations, ramps, and the author's own code in the field subset of ECMAScript, or WGSL - compiled to
-// WGSL by the baker's C++ (fields.wasm: the same compiler native runs), then run by WebGPU, which compiles it to the GPU's
+// WGSL by the offline renderer's C++ (fields.wasm: the same compiler native runs), then run by WebGPU, which compiles it to the GPU's
 // code. Pipelines kept by their source. Without WebGPU a field is unsupported, as the specification has it - not evaluated
 // more slowly some other way.
 //

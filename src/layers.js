@@ -1,7 +1,7 @@
-// The hybrid renderer's compositor on the web: a scene path traced by the baker as layers - its set once, each object its
+// The hybrid renderer's compositor on the web: a scene path traced by the offline renderer as layers - its set once, each object its
 // picture, the light its shadow keeps and the light its reflection adds - put together on the GPU with nothing traced, shown
-// through the baker's display transform. The same code decides it as native: the camera, the order and the reach of each object's
-// layers are the baker's C++ (render/Composite.cpp) compiled to WebAssembly (composite.wasm); the compositing is its GPU shader
+// through the offline renderer's display transform. The same code decides it as native: the camera, the order and the reach of each object's
+// layers are the offline renderer's C++ (render/Composite.cpp) compiled to WebAssembly (composite.wasm); the compositing is its GPU shader
 // (render/shaders/Composite.comp) in WGSL. A moved object puts together only the pixels its layers reach, before and after.
 //
 //   const L = await createLayers(canvas, { set, atlas, camera, exposure })   // (null: no WebGPU)
@@ -14,16 +14,16 @@
 // set: { rgbe: Uint8Array, width, height } - the static scene, from the camera
 // atlas: { colour: Uint8Array (premultiplied, RGBE), cover: Uint8Array (4 a pixel: alpha, light kept, -, -), reflect: Uint8Array
 //          (RGBE), width, height, tile } - each object's layers, a tile each, its foot in the middle
-// camera: { yaw, tilt (degrees), target: [x, y, z], upp } - orthographic, as the baker traced the layers
+// camera: { yaw, tilt (degrees), target: [x, y, z], upp } - orthographic, as the offline renderer traced the layers
 // opts.detail: () => Promise<{ factor, atlas, at, set: { width, height }, tileSize, tile(k) => Promise<Uint8Array (RGBE)> }> - a
 //   finer level (factor times the set's resolution), streamed as a map is: asked for the first time the view zooms past the set's
 //   own pixels, then only the tiles the view shows fetched, put together where they are and faded in over the set. Which tiles,
-//   where they go and what a change makes stale: the baker's C++ (render/Tiles.cpp), in the same WebAssembly. A sprite's `key` names
+//   where they go and what a change makes stale: the offline renderer's C++ (render/Tiles.cpp), in the same WebAssembly. A sprite's `key` names
 //   its tile in the detail atlas (at[key])
-// opts.live: { archive: Uint8Array (OOSH - the baker's receivers: each one's first hit and its direct light from each light sample),
+// opts.live: { archive: Uint8Array (OOSH - the offline renderer's receivers: each one's first hit and its direct light from each light sample),
 //   scale, x0, y0 (where the receivers' grid lies over the picture: a receiver's centre at (x + .5) * scale + x0 - .5), meshes:
 //   { name: Uint8Array (the shadow pass's triangles - a corner and two edges, 4 floats each) } } - the objects' shadows cast
-//   live where they stand, on the GPU (the baker's Shadows pass, render/Shadows.*), in place of each one's baked shadow; a sprite's
+//   live where they stand, on the GPU (the offline renderer's Shadows pass, render/Shadows.*), in place of each one's baked shadow; a sprite's
 //   body: { mesh, turn (radians about z), transmission, ior, absorption: [r, g, b] (a unit's extinction) } - at its foot, raised
 //   by its lift. Which receivers a move reaches, what a pose is and how many groups a pass takes: the C++, in WebAssembly
 import { COMPOSITE, SHADOWS } from './trace-shaders.js'

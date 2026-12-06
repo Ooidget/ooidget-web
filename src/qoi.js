@@ -1,4 +1,4 @@
-// QOI ("Quite OK Image") decoding: lossless RGBA, the format the baker writes its pictures in (ooidget_ui_baker's Qoi).
+// QOI ("Quite OK Image") decoding: lossless RGBA, the format the offline renderer writes its pictures in.
 // Returns { width, height, channels, colorspace, data: Uint8Array RGBA } - straight values, never premultiplied (a pixel's
 // alpha may be data: an RGBE exponent, say).
 export function decodeQoi (buf) {

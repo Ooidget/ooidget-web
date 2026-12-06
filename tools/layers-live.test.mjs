@@ -1,4 +1,4 @@
-// layers.js's live shadows (the baker's Shadows pass, WGSL) against the baker's C++ reference on the same inputs - a set baked with
+// layers.js's live shadows (the offline renderer's Shadows pass, WGSL) against the offline renderer's C++ reference on the same inputs - a set baked with
 // tools/chess/web_layers.py --live; pieces placed, moved and lifted, what each receiver keeps read back after each.
 //   node --test web/tools/layers-live.test.mjs   [LIVE_LAYERS=<folder under ooidget-all>; CHROME=<chrome.exe>]
 import { test } from 'node:test'
@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DIR = process.env.LIVE_LAYERS || 'website/examples/chess/layers'
 const CHROME = process.env.CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
-test('live shadows: the GPU keeps what the baker\'s C++ keeps, as pieces move', { skip: !fs.existsSync(path.join(ROOT, DIR, 'board.oosh')) && `no live bake in ${DIR}` }, async () => {
+test('live shadows: the GPU keeps what the offline renderer\'s C++ keeps, as pieces move', { skip: !fs.existsSync(path.join(ROOT, DIR, 'board.oosh')) && `no live bake in ${DIR}` }, async () => {
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' }
   const server = http.createServer((q, r) => {
     const file = path.resolve(ROOT, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname))
