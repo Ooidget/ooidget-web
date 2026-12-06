@@ -5,7 +5,8 @@ its own licence. `REUSE.toml` says which file is under which, `LICENSES/` holds 
 
 | What | Where | Copyright | Licence |
 |---|---|---|---|
-| The core as WebAssembly, with what is built into it | `src/core/ooidget-core.wasm`, `src/core/ooidget-core.js` | 2017-2026 Fabrice Bellard; 2017-2024 Charlie Gordon; 2023-2026 the quickjs-ng contributors; 2013-2022 Niels Lohmann; the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt); 2010-2026 the Emscripten authors | MIT AND MIT-Modern-Variant |
+| The core as WebAssembly, with what is built into it | `src/core/ooidget-core.wasm`, `src/core/ooidget-core.js` | 2017-2026 Fabrice Bellard; 2017-2024 Charlie Gordon; 2023-2026 the quickjs-ng contributors; 2013-2022 Niels Lohmann; the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt); 2010-2026 the Emscripten authors | (MIT OR NCSA) AND MIT-Modern-Variant AND Apache-2.0 WITH LLVM-exception |
+| The Emscripten runtime inside the smaller modules | `src/fields.wasm`, `src/composite.wasm` | 2010-2026 the Emscripten authors | (MIT OR NCSA) AND Apache-2.0 WITH LLVM-exception |
 
 ## Built into the WebAssembly modules (`src/core/ooidget-core.wasm`; `src/fields.wasm` and `src/composite.wasm` hold the Emscripten parts only)
 
@@ -137,3 +138,6 @@ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEM
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+The Apache-2.0 text, the LLVM exception to it and the NCSA text are in `LICENSES/` (`Apache-2.0.txt`, `LLVM-exception.txt`,
+`NCSA.txt`). Emscripten itself is offered under MIT or NCSA; this package takes it under MIT.

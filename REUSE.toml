@@ -10,11 +10,17 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Ooidget Contributors"
 SPDX-License-Identifier = "MIT"
 
-# mit.py: annotations
-
-# The core as WebAssembly, with what is built into it
+# The core as WebAssembly, with what is built into it.
+# Emscripten is MIT or NCSA; its libc++ and compiler-rt are Apache-2.0 WITH LLVM-exception (see THIRD-PARTY.md).
 [[annotations]]
 path = ["src/core/ooidget-core.wasm", "src/core/ooidget-core.js"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Ooidget Contributors", "2017-2026 Fabrice Bellard", "2017-2024 Charlie Gordon", "2023-2026 the quickjs-ng contributors", "2013-2022 Niels Lohmann", "the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt)", "2010-2026 the Emscripten authors"]
-SPDX-License-Identifier = "MIT AND MIT-Modern-Variant"
+SPDX-License-Identifier = "(MIT OR NCSA) AND MIT-Modern-Variant AND Apache-2.0 WITH LLVM-exception"
+
+# The two smaller modules hold only the Emscripten runtime besides first-party code
+[[annotations]]
+path = ["src/fields.wasm", "src/composite.wasm"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Ooidget Contributors", "2010-2026 the Emscripten authors"]
+SPDX-License-Identifier = "(MIT OR NCSA) AND Apache-2.0 WITH LLVM-exception"
