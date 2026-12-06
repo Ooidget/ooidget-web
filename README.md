@@ -38,6 +38,7 @@ only to fix a bug, and expect a replacement to overwrite the change:
 
 - `src/composite.wasm`, `src/fields.wasm`: WebAssembly modules (compositing and procedural fields).
 - `src/trace-shaders.js`: WGSL shaders generated from an offline renderer's sources.
+- `src/fields-shaders.js`: the procedural fields' GPU library in WGSL, generated from ooidget-native's `fields/shaders/Fields.inc` by `fields/tools/web_fields.py`.
 - `src/layers.js`, `src/trace.js`, `src/qoi.js`: the browser side of that renderer's layered pictures and GPU
   path tracer (compositing, tracing, QOI decoding); they depend on the modules and shaders above.
 
