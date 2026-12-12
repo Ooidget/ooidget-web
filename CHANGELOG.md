@@ -7,7 +7,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- `src/core/ooidget-core.wasm` rebuilt from ooidget-core 1a7c08b with Emscripten 7.0.1 (the core's `EMSCRIPTEN_VERSION`), and `SOURCE.json` records both.
+- Rebuilt `src/core/ooidget-core.wasm` from ooidget-core `c2c41fc` with Emscripten 7.0.2-git. The web runner reports
+  scenes requiring synchronous command callbacks as unsupported because the page receives queued commands.
 
 ### Added
 

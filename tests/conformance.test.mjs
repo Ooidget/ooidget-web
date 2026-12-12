@@ -16,9 +16,9 @@ const suite = path.join(path.resolve(process.env.OOIDGET_SPEC || path.join(web, 
 const { runCase } = await import(pathToFileURL(path.join(CORE, 'wasm', 'tests', 'scenes.mjs')))
 const api = await createCore({ moduleUrl: new URL('../src/core/ooidget-core.js', import.meta.url).href, measure: false })
 
-// what the page's API cannot tell: these kinds, and a scene that expects the context menu shown
+// The page cannot inspect the open context menu or state inside a synchronous command callback.
 const coreOnly = new Set(['arrange', 'expr', 'extensions', 'fit', 'frame', 'motion', 'paragraph', 'presence', 'value'])
-const untold = c => coreOnly.has(c.kind) || (c.kind === 'scene' && c.steps.some(s => Object.hasOwn(s, 'menu')))
+const untold = c => coreOnly.has(c.kind) || (c.kind === 'scene' && c.steps.some(s => Object.hasOwn(s, 'menu') || Object.hasOwn(s, 'commandStates')))
 
 test('src/core is in step with the core', () => assert.deepEqual(outOfStep(), []))
 

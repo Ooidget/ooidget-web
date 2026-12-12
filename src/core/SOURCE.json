@@ -1,13 +1,13 @@
 {
   "core": {
     "repository": "https://github.com/Ooidget/ooidget-core",
-    "commit": "1a7c08bb2fbbf95909e8a6de03d3344559b4fd0f",
+    "commit": "c2c41fc02c2177be0dfc99e60c2461df97ebc7f0",
     "note": "as recorded in ooidget-core.sources.json; built from the public main at that commit."
   },
   "build": {
     "variant": "os-lto",
     "command": "node wasm/build.mjs, in the core's checkout",
-    "emsdk": "7.0.1",
-    "emsdkNote": "the core's wasm/EMSCRIPTEN_VERSION; the system emcc (emcc 7.0.1-git ac0578743420bcbe9a4f77d0b6599c25f8d43702) built it. QuickJS v0.16.2, nlohmann/json v3.11.3 and HarfBuzz 11.4.5, the tags the core's CMakeLists.txt pins. fields.wasm and composite.wasm are prebuilt and their build is unknown."
+    "emsdk": "7.0.2-git",
+    "emsdkNote": "System emcc 77bd61788958e87dc61248b1b6675294bcc46290, QuickJS v0.16.2, nlohmann/json v3.11.3, and HarfBuzz 11.4.5. The toolchains for fields.wasm and composite.wasm are unknown."
   }
 }

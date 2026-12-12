@@ -15,8 +15,8 @@
       "length": 21
     },
     "src/core/render-svg.mjs::mount": {
-      "ccn": 32,
-      "length": 150
+      "ccn": 24,
+      "length": 148
     },
     "src/core/render-svg.mjs::show": {
       "ccn": 16,
